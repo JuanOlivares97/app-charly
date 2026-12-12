@@ -45,6 +45,7 @@ export default function AccountScreen() {
         </View>
       }>
       <Card style={{ paddingVertical: 4 }}>
+        <Row label="Mis compras" onPress={() => router.push('/compras')} />
         <Row label="Mis datos" onPress={() => router.push('/cuenta/datos')} />
         <Row label="Notificaciones" value={profile.push_offers_opt_in ? 'Ofertas y cupones' : 'Solo saldo'} onPress={() => router.push('/cuenta/notificaciones')} />
         <Row label="Términos y uso de datos" onPress={() => router.push('/cuenta/terminos')} />

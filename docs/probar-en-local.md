@@ -70,7 +70,13 @@ Necesita el módulo actualizado (`bash odoo/instalar-local.sh -u`) y la migraci�
 (`python -m uv run alembic upgrade head` en `backend/`). Contrato: `docs/api-historial-compras.md`.
 
 1. Haz una venta en el PdV local identificando al cliente con su QR (Camila ya tiene una).
-2. En la app, Cuenta → Mis compras: la lista trae 20 por página; al tocar una compra se ve el detalle.
+2. En la app, Cuenta → Mis compras (o Billetera → Ver mis compras): la lista trae 20 por página; al tocar una compra se ve el detalle.
 3. Sin app: `POST /auth/login` y luego `GET /purchases` y `GET /purchases/{id}` con el token
    (en http://localhost:8000/docs).
 4. Cuántos meses se ven: Odoo → Ajustes de la app → "Meses de historial de compras" (12 por defecto).
+
+En la app, para no cargar el servidor:
+- La siguiente página se pide solo al llegar al final de la lista.
+- El detalle se pide solo al abrir una compra y queda guardado: volver a abrirla no llama al servidor.
+- Tirar hacia abajo refresca solo la primera página.
+- Sin backend: `EXPO_PUBLIC_MOCK_PURCHASES=1` en `mobile/.env.local` muestra 47 compras de ejemplo.

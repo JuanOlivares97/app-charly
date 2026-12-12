@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { api, clearTokens, loadTokens, saveTokens, setLoggedOutHandler, type Profile } from './api';
+import { queryClient } from './query';
 import { registerForPush, unregisterPush } from './push';
 
 type AuthState = {
@@ -27,7 +28,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setLoggedOutHandler(() => setProfile(null));
+    setLoggedOutHandler(() => {
+      queryClient.clear();
+      setProfile(null);
+    });
     (async () => {
       try {
         if (await loadTokens()) await refreshProfile();
@@ -62,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout: async () => {
         await unregisterPush().catch(() => {});
         await clearTokens();
+        queryClient.clear(); // que la próxima cuenta no vea las compras de esta
         setProfile(null);
       },
       refreshProfile,

@@ -149,3 +149,14 @@ export type CouponTemplate = { id: number; name: string; description: string | n
 export type MyCoupon = { id: number; code: string; expires_on: string | null; name: string; template: CouponTemplate | null };
 export type Store = { id: number; name: string; street: string | null; phone: string | null; hours: string | null; kind: 'super' | 'bomba' };
 export type AppNotification = { id: number; title: string; body: string; deep_link: string | null; created_at: string; read: boolean };
+
+// Historial de compras: contrato en docs/api-historial-compras.md
+export type Purchase = {
+  id: number; date: string; store: string | null; company_id: number | null; reference: string;
+  total: number; items_count: number; points: number; is_refund: boolean;
+};
+export type PurchasePage = { items: Purchase[]; next_cursor: string | null; months: number };
+export type PurchaseLine = { name: string; qty: number; unit_price: number; discount: number; total: number; is_reward: boolean };
+export type PurchaseDetail = Omit<Purchase, 'items_count'> & {
+  points_used: number; lines: PurchaseLine[]; payments: { method: string; amount: number }[]; change: number;
+};

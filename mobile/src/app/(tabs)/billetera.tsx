@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card, ErrorBox, Loading, Screen, T } from '@/components/ui';
@@ -36,7 +37,12 @@ export default function WalletScreen() {
         </Card>
       </View>
       <Card>
-        <Text style={s.movesTitle}>Movimientos</Text>
+        <View style={s.movesRow}>
+          <Text style={s.movesTitle}>Movimientos</Text>
+          <Pressable onPress={() => router.push('/compras')} hitSlop={8}>
+            <Text style={s.link}>Ver mis compras</Text>
+          </Pressable>
+        </View>
         {!data && !w.error ? <Loading /> : null}
         {data && data.moves.length === 0 ? <T style={{ color: colors.textMuted, marginTop: 8 }}>Aún no tienes movimientos. Identifícate en caja para empezar a sumar.</T> : null}
         {(data?.moves ?? []).map((m, i) => (
@@ -64,6 +70,8 @@ const s = StyleSheet.create({
   infoLabel: { fontSize: 12.5, color: colors.textMuted },
   infoValue: { fontFamily: fonts.heavy, fontSize: 15, color: colors.text },
   infoSmall: { fontSize: 11.5, color: colors.textMuted, marginTop: 4 },
+  movesRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  link: { fontFamily: fonts.heavy, fontSize: 14, color: colors.primary, textDecorationLine: 'underline' },
   movesTitle: { fontFamily: fonts.heavy, fontSize: 19, color: colors.text, marginBottom: 4 },
   move: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 10 },
   moveBorder: { borderTopWidth: 1, borderTopColor: colors.border },

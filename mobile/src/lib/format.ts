@@ -63,3 +63,30 @@ export function maskBirthdate(raw: string): string {
   if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
 }
+
+/** Fecha y hora de Odoo (UTC, "2026-12-11 18:03:00") en hora local. */
+function fromOdoo(value: string): Date {
+  return new Date(value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z'));
+}
+
+/** "2026-12-11 18:03:00" -> "diciembre 2026" (para agrupar por mes) */
+export function monthLabel(value: string): string {
+  const d = fromOdoo(value);
+  return `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** "2026-12-11 18:03:00" -> "11 dic 2026 · 15:03" */
+export function dateTime(value: string | null | undefined): string {
+  if (!value) return '';
+  const d = fromOdoo(value);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · ${hh}:${mm}`;
+}
+
+const MONTHS_LONG = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/** Cantidad con hasta 3 decimales (granel): 2 -> "2", 0.535 -> "0,535" */
+export function qty(n: number): string {
+  return String(Math.round(n * 1000) / 1000).replace('.', ',');
+}

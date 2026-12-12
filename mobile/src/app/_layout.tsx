@@ -1,6 +1,7 @@
 import {
   Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black_Italic, useFonts,
 } from '@expo-google-fonts/nunito';
+import { QueryClientProvider } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -10,6 +11,7 @@ import { Platform } from 'react-native';
 
 import { api } from '@/lib/api';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { queryClient } from '@/lib/query';
 import { colors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -55,6 +57,8 @@ function RootNavigator() {
         <Stack.Screen name="ofertas/[id]" />
         <Stack.Screen name="catalogo/[slug]" />
         <Stack.Screen name="cuenta" />
+        <Stack.Screen name="compras/index" />
+        <Stack.Screen name="compras/[id]" />
       </Stack.Protected>
     </Stack>
   );
@@ -66,9 +70,11 @@ export default function RootLayout() {
   });
   if (!fontsLoaded) return null;
   return (
-    <AuthProvider>
-      <StatusBar style="light" />
-      <RootNavigator />
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <StatusBar style="light" />
+        <RootNavigator />
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
