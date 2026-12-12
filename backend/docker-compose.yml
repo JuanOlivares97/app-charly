@@ -1,0 +1,14 @@
+# Postgres local para desarrollo. En el VPS la base de la app va separada de la de Odoo.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: charly
+      POSTGRES_PASSWORD: charly
+      POSTGRES_DB: charly_app
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

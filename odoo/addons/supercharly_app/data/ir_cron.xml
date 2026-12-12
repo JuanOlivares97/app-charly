@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_expire_inactive_wallets" model="ir.cron">
+        <field name="name">App Charly: vencer billeteras sin uso (6 meses)</field>
+        <field name="model_id" ref="loyalty.model_loyalty_card"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expire_inactive_wallets()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

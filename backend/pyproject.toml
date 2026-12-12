@@ -1,0 +1,25 @@
+[project]
+name = "supercharly-backend"
+version = "0.1.0"
+description = "Backend de la app Super Charly: único punto que habla con Odoo 16"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.115",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.14",
+    "pwdlib[argon2]>=0.2",
+    "pyjwt>=2.10",
+    "httpx>=0.28",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.8"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
