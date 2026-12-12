@@ -17,7 +17,7 @@ Lo que la app de fidelización necesita dentro de Odoo:
   servidor si la caja aún no lo tiene cargado.
 - API (modelo sc.app.api) para el backend FastAPI, con el usuario técnico.
 """,
-    "version": "16.0.1.0.0",
+    "version": "16.0.1.0.1",
     "license": "LGPL-3",
     "author": "Super Charly",
     "category": "Sales/Point of Sale",

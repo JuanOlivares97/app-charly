@@ -265,7 +265,7 @@ class ScAppApi(models.AbstractModel):
         Order = self.env["pos.order"]
         return [{
             "id": p.id,
-            "name": p.display_name,
+            "name": p.with_context(display_default_code=False).display_name,
             "barcode": p.barcode,
             "price": p.lst_price,  # con IVA (el impuesto de venta incluye precio)
             "category": p.categ_id.complete_name,
@@ -302,7 +302,11 @@ class ScAppApi(models.AbstractModel):
             if promo.date_type == "specific" and promo.date_specific and promo.date_specific < today:
                 continue
             company = promo.company_id
+            products = self.env["product.product"].sudo().with_context(lang="es_CL").browse(data["product_ids"][:300])
             data.update({
+                "category_paths": sorted(set(products.mapped("categ_id.complete_name"))),
+                "has_tobacco": any(self.env["pos.order"]._sc_app_is_tobacco(p) for p in products),
+                "sample_products": [{"id": p.id, "name": p.with_context(display_default_code=False).display_name, "price": p.lst_price} for p in products[:5]],
                 "company_id": company.id,
                 "store": company.x_app_store_name or company.name,
                 "write_date": _dt(promo.write_date),
