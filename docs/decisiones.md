@@ -17,3 +17,16 @@
 | 12-dic-2026 | Push | Entra en la v1 |
 | 12-dic-2026 | Campañas de marketing | Después de la v1, pero el diseño de datos las considera desde ya |
 | 12-dic-2026 | Fecha objetivo | Febrero 2027 |
+
+## Promociones y Charly Points (12-dic-2026)
+
+| Tema | Decisión |
+|---|---|
+| Motores de descuento | El módulo de promociones propio es el único motor de ofertas de producto (2x1, packs, combos, mayorista, Super Cliente). El programa de lealtad de Odoo se usa solo como billetera de Charly Points, sin promociones dentro |
+| Orden en caja | Primero las promociones por producto; al final, si el cliente quiere, el canje de Charly Points sobre el total restante |
+| Base de cálculo | Puntos sobre lo pagado, con IVA, después de promociones y del 10%. La parte pagada con puntos no genera puntos. El tabaco nunca suma |
+| Redondeo | 1 punto por cada $1.000 completos, hacia abajo ($12.345 → 12 puntos). Canje en pesos enteros |
+| Super Cliente y Colaborador | No se acumulan: se aplica un solo 10% |
+| Devoluciones | Restan los puntos que generó la venta |
+| Puntos extra | El backend y el módulo dejan prevista una regla de multiplicador (por categoría, local o día) para campañas después de la v1 |
+| Tasa y bienvenida | Se mantiene $1 por cada $1.000 (0,1%) más un bono de bienvenida al registrarse (propuesta: $1.000, monto por confirmar); los puntos dobles en campañas dan el empuje |

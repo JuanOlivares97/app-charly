@@ -34,24 +34,22 @@ Marca cada caso con ✅ o ❌ y anota el resultado real.
 | # | Caja | Qué hacer | Resultado esperado | Resultado real |
 |---|---|---|---|---|
 | 1 | Caja 1 | Venta de $50.000 con el cliente asignado escaneando `APPTEST0001` | Suma 50 puntos | |
-| 2 | Caja Botilleria | Venta de $12.345 con el mismo cliente | Suma 12 puntos (revisar si redondea a 12 o deja 12,345) y el saldo total queda en 62 | |
+| 2 | Caja Botilleria | Venta de $12.345 con el mismo cliente | Suma 12 puntos, redondeado hacia abajo (si Odoo deja 12,345, se corrige en el módulo del paso 2); saldo total 62 | |
 | 3 | Caja Botilleria | Canjear 60 puntos en una venta de $10.000 | Descuento de $60 en pesos enteros; saldo baja a 2 | |
 | 4 | Caja 1 | Ver el saldo del cliente | Muestra el saldo de 2, ya descontado en la otra caja | |
-| 5 | Caja 1 | Venta con el cliente que tiene "Descuento 10% Super Clientes" | Se aplican el 10% **y** los puntos sin error; anotar si los puntos se calculan sobre el total antes o después del 10% | |
-| 6 | Caja 1 | Venta con "2x Galleta Nik" ($1.000 las 2) + canje de puntos | Ambos descuentos se aplican y el total es coherente | |
+| 5 | Caja 1 | Venta de $10.000 con el cliente que tiene "Descuento 10% Super Clientes" | Se aplica el 10% y suma 9 puntos (sobre los $9.000 pagados) | |
+| 6 | Caja 1 | Venta con "2x Galleta Nik" ($1.000 las 2) + canje de puntos | Primero la promo, después el canje sobre el total restante | |
+| 6b | Caja 1 | Venta de $5.000 pagando $2.000 con puntos | Suma 3 puntos (sobre los $3.000 pagados), no 5 | |
 | 7 | Caja Botilleria | Combo "Destilado + bebida 3 L + hielo" + canje | Ambos descuentos se aplican | |
-| 8 | Caja 1 | Venta con un cliente que es Colaborador **y** Super Cliente | Anotar si se suman los dos 10% (definir si eso se permite) | |
+| 8 | Caja 1 | Venta con un cliente que es Colaborador **y** Super Cliente | Se aplica un solo 10%. Si se aplican los dos, se corrige en el módulo de promociones | |
 | 9 | Cualquiera | Canjear en la caja con internet cortado | La venta con canje no se puede cerrar (esperado, documentar el mensaje) | |
-| 10 | Cualquiera | Devolución / nota de crédito de la venta del caso 1 | Anotar si descuenta los 50 puntos o no | |
+| 10 | Cualquiera | Devolución / nota de crédito de la venta del caso 1 | Resta los 50 puntos (si Odoo no lo hace, se programa en el paso 2) | |
 | 11 | Caja 1 | Crear un cliente nuevo en el backoffice **con la caja ya abierta** y escanear su código | Esperado: no lo encuentra hasta recargar la caja (confirma el riesgo del paso 2) | |
 | 12 | Backoffice | Revisar el asiento contable de las ventas con canje en cada sociedad | Cada sociedad registra su propio descuento; no hay cuentas entre empresas | |
 
-## 3. Lo que hay que decidir con los resultados
+## 3. Reglas que se validan
 
-- ¿Los puntos se calculan con IVA o sin IVA, antes o después del 10%?
-- ¿Cómo se redondean las fracciones (12,345 puntos)?
-- ¿Una devolución quita los puntos?
-- ¿Super Cliente y Colaborador se acumulan?
+Las reglas de cálculo ya están decididas en [decisiones.md](decisiones.md#promociones-y-charly-points-12-dic-2026). La prueba muestra cuáles cumple Odoo solo y cuáles hay que programar en el paso 2.
 
 ## 4. Salida del paso
 
