@@ -1,20 +1,48 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+BASE_DIR = Path(__file__).resolve().parents[2]
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=BASE_DIR / ".env", extra="ignore")
 
     app_env: str = "dev"
     database_url: str = "postgresql+psycopg://charly:charly@localhost:5433/charly_app"
     jwt_secret: str = "cambia-esto"
     jwt_expire_minutes: int = 60
+    refresh_expire_days: int = 30
+    public_base_url: str = "http://localhost:8000"  # para armar URLs de fotos
 
     odoo_url: str = ""
     odoo_db: str = ""
     odoo_user: str = "app-movil"
     odoo_api_key: str = ""
+
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    mail_from: str = "Súper Charly <no-responder@supercharly.cl>"
+
+    # Expo Push: el access token es opcional (solo si se activa "enhanced security" en Expo)
+    expo_push_url: str = "https://exp.host/--/api/v2/push/send"
+    expo_access_token: str = ""
+    push_dry_run: bool = False  # True: no envía, solo registra (pruebas)
+
+    admin_api_key: str = ""  # para /admin (sincronizar, probar push). Vacío = deshabilitado
+    media_dir: Path = BASE_DIR / "media"
+
+    # Tareas periódicas (segundos). 0 = apagada.
+    sync_catalog_every: int = 1800
+    poll_moves_every: int = 60
+    coupon_reminder_every: int = 6 * 3600
+    run_background_jobs: bool = True
+
+    login_max_attempts: int = 5
+    login_window_minutes: int = 15
 
 
 @lru_cache

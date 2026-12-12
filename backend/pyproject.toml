@@ -1,7 +1,7 @@
 [project]
 name = "supercharly-backend"
 version = "0.1.0"
-description = "Backend de la app Super Charly: único punto que habla con Odoo 16"
+description = "Backend de la app Super Charly: Ãºnico punto que habla con Odoo 16"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi[standard]>=0.115",
@@ -20,6 +20,10 @@ dev = ["pytest>=8.3", "ruff>=0.8"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+
+[tool.ruff.lint]
+# B008: Depends() en los parámetros es el estilo de FastAPI. BLE001/S112: las tareas periódicas no deben caerse.
+ignore = ["B008", "BLE001", "S112", "RUF012", "E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

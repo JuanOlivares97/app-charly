@@ -1,13 +1,70 @@
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
-from app.api import health
+from app.api import admin, auth, catalog, engagement, health, me, wallet
+from app.core.config import get_settings
+from app.core.db import SessionLocal
+from app.odoo.client import get_odoo
+from app.services import sync
 
-app = FastAPI(title="Super Charly API", version="0.1.0")
-app.include_router(health.router)
+log = logging.getLogger("jobs")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-# Próximos routers (ver docs/plan.md):
-#   auth      -> registro con RUT, login, recuperación de contraseña
-#   wallet    -> /saldo, /movimientos (leído en vivo desde loyalty.card de Odoo)
-#   coupons   -> /cupones (canje de saldo por cupón)
-#   catalog   -> /catalogo, /ofertas (desde la copia local, no desde Odoo)
-#   devices   -> registro de tokens de Expo Push
+
+async def _every(seconds: int, name: str, fn) -> None:
+    """Tarea periódica simple. En producción puede pasar a cron o a un worker aparte."""
+    if seconds <= 0:
+        return
+    while True:
+        try:
+            await asyncio.to_thread(fn)
+        except Exception:
+            log.exception("Falló la tarea %s", name)
+        await asyncio.sleep(seconds)
+
+
+def _with_db(job):
+    def run():
+        with SessionLocal() as db:
+            job(db, get_odoo())
+    return run
+
+
+def _sync_all(db, odoo):
+    sync.sync_stores(db, odoo)
+    sync.sync_catalog(db, odoo)
+    sync.sync_offers(db, odoo)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    s = get_settings()
+    s.media_dir.mkdir(parents=True, exist_ok=True)
+    tasks = []
+    if s.run_background_jobs and s.odoo_url:
+        tasks = [
+            asyncio.create_task(_every(s.sync_catalog_every, "catálogo", _with_db(_sync_all))),
+            asyncio.create_task(_every(s.poll_moves_every, "movimientos", _with_db(sync.poll_point_moves))),
+            asyncio.create_task(_every(s.coupon_reminder_every, "cupones por vencer", _with_db(sync.remind_expiring_coupons))),
+        ]
+    yield
+    for t in tasks:
+        t.cancel()
+
+
+settings = get_settings()
+app = FastAPI(title="Super Charly API", version="1.0.0", lifespan=lifespan)
+if settings.app_env == "dev":
+    # Solo para probar la app en el navegador (Expo web). Las apps nativas no usan CORS.
+    app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+settings.media_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
+
+for module in (health, auth, me, wallet, catalog, engagement, admin):
+    app.include_router(module.router)
