@@ -6,6 +6,7 @@ DEFAULTS = {
     "amount_per_point": 1000,  # $ pagados (con IVA) por cada punto
     "welcome_bonus": 1000,  # puntos al registrarse en la app (por confirmar)
     "expiry_days": 183,  # 6 meses sin movimientos
+    "history_months": 12,  # meses de compras que la app muestra (cuida el servidor)
 }
 
 
@@ -38,6 +39,12 @@ class ResConfigSettings(models.TransientModel):
         "Días sin movimientos para vencer",
         config_parameter=PARAM + "expiry_days",
         default=DEFAULTS["expiry_days"],
+    )
+    sc_app_history_months = fields.Integer(
+        "Meses de historial de compras",
+        config_parameter=PARAM + "history_months",
+        default=DEFAULTS["history_months"],
+        help="Cuántos meses hacia atrás ve el cliente sus compras en la app. Menos meses = consultas más livianas.",
     )
     sc_app_wallet_program_id = fields.Many2one(
         "loyalty.program",

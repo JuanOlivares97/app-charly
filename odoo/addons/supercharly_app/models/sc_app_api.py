@@ -5,6 +5,7 @@ valida sus datos y trabaja con sudo, así el usuario técnico no necesita
 permisos sobre contactos, productos ni tarjetas.
 """
 
+import re
 from datetime import date
 
 from odoo import _, api, fields, models
@@ -16,6 +17,9 @@ from .res_partner import clean_rut, format_rut
 
 def _date(value):
     return fields.Date.to_string(value) if value else None
+
+
+CODE_PREFIX = re.compile(r"^\[[^\]]*\]\s*")
 
 
 def _dt(value):
@@ -196,6 +200,126 @@ class ScAppApi(models.AbstractModel):
         self._check()
         moves = self.env["sc.app.point.move"].sudo().search([("id", ">", int(last_id))], order="id asc", limit=int(limit))
         return [dict(self._move_payload(m), partner_id=m.partner_id.id) for m in moves]
+
+    # ------------------------------------------------------------------ compras
+    # Odoo comparte el servidor: todo con search_read/read_group (solo los campos
+    # pedidos, sin cargar registros completos), paginado por id y con ventana de meses.
+
+    def _purchase_domain(self, partner):
+        months = get_param(self.env, "history_months") or 12
+        since = fields.Datetime.subtract(fields.Datetime.now(), months=months)
+        return [
+            ("partner_id", "child_of", partner.id),
+            ("state", "in", ("paid", "done", "invoiced")),
+            ("date_order", ">=", since),
+        ], months
+
+    def _purchase_points(self, order_ids):
+        """{order_id: (ganados, usados)} con una sola consulta agrupada."""
+        groups = self.env["sc.app.point.move"].sudo().read_group(
+            [("pos_order_id", "in", order_ids), ("move_type", "in", ("earn", "refund", "redeem"))],
+            ["points:sum"], ["pos_order_id", "move_type"], lazy=False,
+        )
+        result = {}
+        for g in groups:
+            oid = g["pos_order_id"][0]
+            earned, used = result.get(oid, (0, 0))
+            if g["move_type"] == "redeem":
+                used += -g["points"]
+            else:
+                earned += g["points"]
+            result[oid] = (earned, used)
+        return result
+
+    def _purchase_head(self, order, points):
+        company = order["company_id"]
+        store = self.env["res.company"].sudo().browse(company[0]) if company else None
+        earned, used = points.get(order["id"], (0, 0))
+        return {
+            "id": order["id"],
+            "date": _dt(order["date_order"]),
+            "store": (store.x_app_store_name or store.name) if store else None,
+            "company_id": company[0] if company else None,
+            "reference": order["pos_reference"] or order["name"],
+            "total": order["amount_total"],
+            "points": int(earned),
+            "points_used": int(used),
+            "is_refund": order["amount_total"] < 0,
+        }
+
+    @api.model
+    def purchases(self, partner_id, before_id=0, limit=20):
+        """Compras de caja del cliente, de la más nueva a la más antigua.
+
+        Paginado por id (before_id = último id de la página anterior). Devuelve
+        limit+1 para saber si hay otra página sin contar todo.
+        """
+        self._check()
+        partner = self._partner(partner_id)
+        limit = max(1, min(int(limit), 30))
+        domain, months = self._purchase_domain(partner)
+        if before_id:
+            domain.append(("id", "<", int(before_id)))
+        Order = self.env["pos.order"].sudo()
+        orders = Order.search_read(
+            domain, ["name", "pos_reference", "date_order", "amount_total", "company_id"],
+            order="id desc", limit=limit + 1,
+        )
+        more = len(orders) > limit
+        orders = orders[:limit]
+        ids = [o["id"] for o in orders]
+        counts = {}
+        if ids:
+            for g in self.env["pos.order.line"].sudo().read_group(
+                [("order_id", "in", ids), ("is_reward_line", "=", False)], ["order_id"], ["order_id"],
+            ):
+                counts[g["order_id"][0]] = g["order_id_count"]
+        points = self._purchase_points(ids) if ids else {}
+        items = []
+        for o in orders:
+            head = self._purchase_head(o, points)
+            head.pop("points_used")
+            head["items_count"] = counts.get(o["id"], 0)
+            items.append(head)
+        return {"items": items, "next_before_id": ids[-1] if more else None, "months": months}
+
+    @api.model
+    def purchase_detail(self, partner_id, order_id):
+        self._check()
+        partner = self._partner(partner_id)
+        domain, _months = self._purchase_domain(partner)
+        Order = self.env["pos.order"].sudo()
+        found = Order.search_read(
+            domain + [("id", "=", int(order_id))],
+            ["name", "pos_reference", "date_order", "amount_total", "company_id", "amount_return"],
+            limit=1,
+        )
+        if not found:
+            raise UserError(_("Compra no encontrada."))
+        order = found[0]
+        result = self._purchase_head(order, self._purchase_points([order["id"]]))
+        lines = self.env["pos.order.line"].sudo().with_context(lang="es_CL").search_read(
+            [("order_id", "=", order["id"])],
+            ["full_product_name", "product_id", "qty", "price_unit", "discount", "price_subtotal_incl", "is_reward_line"],
+            order="id",
+        )
+        result["lines"] = [{
+            "name": CODE_PREFIX.sub("", l["full_product_name"] or (l["product_id"][1] if l["product_id"] else "")),
+            "qty": l["qty"],
+            "unit_price": l["price_unit"],
+            "discount": round(l["discount"], 2),
+            "total": l["price_subtotal_incl"],
+            "is_reward": l["is_reward_line"],
+        } for l in lines]
+        payments = self.env["pos.payment"].sudo().with_context(lang="es_CL").read_group(
+            [("pos_order_id", "=", order["id"])], ["amount:sum"], ["payment_method_id"],
+        )
+        result["payments"] = [
+            {"method": str(p["payment_method_id"][1]) if p["payment_method_id"] else "", "amount": p["amount"]}
+            for p in payments
+        ]
+        result["change"] = abs(order["amount_return"] or 0)
+        return result
 
     # ------------------------------------------------------------------ cupones
     @api.model

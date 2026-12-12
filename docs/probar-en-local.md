@@ -63,3 +63,14 @@ npx expo start
 3. Paga: a los pocos segundos la app muestra "Sumaste $X" en la billetera ($1 por cada $1.000, sin tabaco).
 4. Para usar el saldo: en el PdV elige la recompensa "Billetera Charly Points".
 5. Cupón: en el PdV ingresa el código del cupón (ej. `044e-...`).
+
+## Probar el historial de compras
+
+Necesita el módulo actualizado (`bash odoo/instalar-local.sh -u`) y la migración del backend
+(`python -m uv run alembic upgrade head` en `backend/`). Contrato: `docs/api-historial-compras.md`.
+
+1. Haz una venta en el PdV local identificando al cliente con su QR (Camila ya tiene una).
+2. En la app, Cuenta → Mis compras: la lista trae 20 por página; al tocar una compra se ve el detalle.
+3. Sin app: `POST /auth/login` y luego `GET /purchases` y `GET /purchases/{id}` con el token
+   (en http://localhost:8000/docs).
+4. Cuántos meses se ven: Odoo → Ajustes de la app → "Meses de historial de compras" (12 por defecto).

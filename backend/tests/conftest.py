@@ -16,8 +16,28 @@ class FakeOdoo:
     def __init__(self):
         self.partners = {}
         self.points = {}
+        self.calls = []
+        # 45 compras del primer cliente (ids 1..45); la 7 es de otro cliente
+        self.orders = {i: 100 for i in range(1, 46)}
+        self.orders[7] = 999
 
     def api(self, method, *args):
+        self.calls.append(method)
+        if method == "purchases":
+            partner, before, limit = args
+            ids = sorted((i for i, p in self.orders.items() if p == partner and (not before or i < before)), reverse=True)
+            page = ids[:limit]
+            items = [{"id": i, "date": "2026-12-11 18:03:00", "store": "Súper Charly", "company_id": 9,
+                      "reference": f"Orden {i}", "total": 1000 * i, "items_count": 2, "points": i,
+                      "is_refund": False} for i in page]
+            return {"items": items, "next_before_id": page[-1] if len(ids) > limit else None, "months": 12}
+        if method == "purchase_detail":
+            partner, oid = args
+            if self.orders.get(oid) != partner:
+                raise odoo_client.OdooError("Compra no encontrada.")
+            return {"id": oid, "total": 2180, "points": 2, "points_used": 0, "is_refund": False,
+                    "lines": [{"name": "Leche", "qty": 2, "unit_price": 1090, "discount": 0, "total": 2180, "is_reward": False}],
+                    "payments": [{"method": "Efectivo", "amount": 3000}], "change": 820}
         if method == "register":
             vals = args[0]
             pid = 100 + len(self.partners)

@@ -136,6 +136,7 @@
                         <field name="sc_app_amount_per_point"/>
                         <field name="sc_app_welcome_bonus"/>
                         <field name="sc_app_expiry_days"/>
+                        <field name="sc_app_history_months"/>
                         <field name="sc_app_wallet_program_id"/>
                     </group>
                     <div class="text-muted">Cada punto vale $1 de descuento en caja. Los cupones y los puntos extra se
