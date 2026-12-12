@@ -1,14 +1,42 @@
 {
     "name": "Super Charly App",
-    "summary": "Campos y tareas que la app de fidelización necesita en Odoo 16",
-    "version": "16.0.0.1.0",
+    "summary": "Billetera Charly Points, cupones y API para la app de fidelización (Odoo 16)",
+    "description": """
+Lo que la app de fidelización necesita dentro de Odoo:
+
+- Contactos de la app compartidos entre las empresas, enlazados por RUT, con
+  código propio para el QR (copiado al código de barras de cada empresa).
+- Billetera Charly Points sobre el programa nativo de lealtad (sin reglas: los
+  puntos los calcula este módulo al pagar la venta): 1 punto por cada $1.000
+  pagados con IVA, hacia abajo, sin tabaco ni la parte pagada con puntos.
+- Beneficios configurables: tasa, bono de bienvenida, vencimiento, cupones
+  canjeables y multiplicadores de puntos (para campañas).
+- Historial de movimientos, devoluciones que restan puntos y vencimiento tras
+  6 meses sin movimientos.
+- Respaldo en la caja: un QR de un cliente registrado hoy se busca en el
+  servidor si la caja aún no lo tiene cargado.
+- API (modelo sc.app.api) para el backend FastAPI, con el usuario técnico.
+""",
+    "version": "16.0.1.0.0",
     "license": "LGPL-3",
     "author": "Super Charly",
+    "category": "Sales/Point of Sale",
     "depends": ["contacts", "point_of_sale", "pos_loyalty"],
     "data": [
+        "security/security.xml",
         "security/ir.model.access.csv",
+        "data/loyalty_data.xml",
         "data/ir_cron.xml",
+        "views/sc_app_views.xml",
+        "views/res_partner_views.xml",
+        
     ],
+    "assets": {
+        "point_of_sale.assets": [
+            "supercharly_app/static/src/js/partner_barcode_fallback.js",
+        ],
+    },
+    "post_init_hook": "post_init_hook",
     "installable": True,
     "application": False,
 }

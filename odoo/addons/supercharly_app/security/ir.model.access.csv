@@ -1,1 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_move_user,sc.app.point.move user,model_sc_app_point_move,point_of_sale.group_pos_user,1,0,0,0
+access_move_manager,sc.app.point.move manager,model_sc_app_point_move,group_app_manager,1,1,1,1
+access_rule_user,sc.app.points.rule user,model_sc_app_points_rule,point_of_sale.group_pos_user,1,0,0,0
+access_rule_manager,sc.app.points.rule manager,model_sc_app_points_rule,group_app_manager,1,1,1,1
+access_coupon_user,sc.app.coupon.template user,model_sc_app_coupon_template,point_of_sale.group_pos_user,1,0,0,0
+access_coupon_manager,sc.app.coupon.template manager,model_sc_app_coupon_template,group_app_manager,1,1,1,1

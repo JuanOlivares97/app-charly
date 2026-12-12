@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Movimientos -->
+    <record id="view_sc_app_point_move_tree" model="ir.ui.view">
+        <field name="name">sc.app.point.move.tree</field>
+        <field name="model">sc.app.point.move</field>
+        <field name="arch" type="xml">
+            <tree string="Movimientos Charly Points" create="false">
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="move_type"/>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="base_amount" optional="hide"/>
+                <field name="points" sum="Puntos"/>
+                <field name="pos_order_id" optional="show"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sc_app_point_move_search" model="ir.ui.view">
+        <field name="name">sc.app.point.move.search</field>
+        <field name="model">sc.app.point.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="pos_order_id"/>
+                <filter name="earn" string="Compras" domain="[('move_type', '=', 'earn')]"/>
+                <filter name="spent" string="Canjes" domain="[('move_type', 'in', ('redeem', 'coupon'))]"/>
+                <filter name="expire" string="Vencimientos" domain="[('move_type', '=', 'expire')]"/>
+                <group expand="0" string="Agrupar">
+                    <filter name="g_type" string="Tipo" context="{'group_by': 'move_type'}"/>
+                    <filter name="g_company" string="Local" context="{'group_by': 'company_id'}"/>
+                    <filter name="g_month" string="Mes" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sc_app_point_move" model="ir.actions.act_window">
+        <field name="name">Movimientos Charly Points</field>
+        <field name="res_model">sc.app.point.move</field>
+        <field name="view_mode">tree,pivot,graph</field>
+    </record>
+
+    <!-- Cupones canjeables -->
+    <record id="view_sc_app_coupon_template_tree" model="ir.ui.view">
+        <field name="name">sc.app.coupon.template.tree</field>
+        <field name="model">sc.app.coupon.template</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="points_cost"/>
+                <field name="validity_days"/>
+                <field name="stores_label"/>
+                <field name="published" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sc_app_coupon_template_form" model="ir.ui.view">
+        <field name="name">sc.app.coupon.template.form</field>
+        <field name="model">sc.app.coupon.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="$1.000 de descuento"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="description" placeholder="En compras sobre $10.000"/>
+                            <field name="points_cost"/>
+                            <field name="validity_days"/>
+                            <field name="max_per_customer"/>
+                        </group>
+                        <group>
+                            <field name="program_id" context="{'default_program_type': 'coupons', 'default_trigger': 'with_code'}"/>
+                            <field name="stores_label"/>
+                            <field name="adults_only"/>
+                            <field name="published"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">El descuento o producto que aplica la caja se define en el programa de cupones.
+                        La empresa del programa dice en qué local vale (vacía: en todos).</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_sc_app_coupon_template" model="ir.actions.act_window">
+        <field name="name">Cupones canjeables</field>
+        <field name="res_model">sc.app.coupon.template</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Puntos extra -->
+    <record id="view_sc_app_points_rule_tree" model="ir.ui.view">
+        <field name="name">sc.app.points.rule.tree</field>
+        <field name="model">sc.app.points.rule</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="multiplier"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="weekday_ids"/>
+                <field name="company_ids" widget="many2many_tags"/>
+                <field name="categ_ids" widget="many2many_tags"/>
+                <field name="product_ids" widget="many2many_tags" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_sc_app_points_rule" model="ir.actions.act_window">
+        <field name="name">Puntos extra (campañas)</field>
+        <field name="res_model">sc.app.points.rule</field>
+        <field name="view_mode">tree</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <!-- Ajustes -->
+    <record id="view_sc_app_settings" model="ir.ui.view">
+        <field name="name">res.config.settings.sc.app</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Ajustes de la app" class="oe_form_configuration">
+                <header>
+                    <button string="Guardar" type="object" name="execute" class="oe_highlight"/>
+                    <button string="Descartar" special="cancel"/>
+                </header>
+                <sheet>
+                    <h2>Charly Points</h2>
+                    <group>
+                        <field name="sc_app_amount_per_point"/>
+                        <field name="sc_app_welcome_bonus"/>
+                        <field name="sc_app_expiry_days"/>
+                        <field name="sc_app_wallet_program_id"/>
+                    </group>
+                    <div class="text-muted">Cada punto vale $1 de descuento en caja. Los cupones y los puntos extra se
+                        configuran en sus menús.</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_sc_app_settings" model="ir.actions.act_window">
+        <field name="name">Ajustes de la app</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_sc_app_settings"/>
+        <field name="target">inline</field>
+    </record>
+
+    <menuitem id="menu_sc_app_root" name="App Super Charly" parent="point_of_sale.menu_point_root" sequence="80"
+              groups="group_app_manager"/>
+    <menuitem id="menu_sc_app_moves" name="Movimientos Charly Points" parent="menu_sc_app_root"
+              action="action_sc_app_point_move" sequence="10"/>
+    <menuitem id="menu_sc_app_coupons" name="Cupones canjeables" parent="menu_sc_app_root"
+              action="action_sc_app_coupon_template" sequence="20"/>
+    <menuitem id="menu_sc_app_rules" name="Puntos extra (campañas)" parent="menu_sc_app_root"
+              action="action_sc_app_points_rule" sequence="30"/>
+    <menuitem id="menu_sc_app_settings" name="Ajustes" parent="menu_sc_app_root"
+              action="action_sc_app_settings" sequence="90"/>
+</odoo>

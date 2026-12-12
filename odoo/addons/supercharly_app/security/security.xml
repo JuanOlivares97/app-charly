@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_app_api" model="res.groups">
+        <field name="name">App Super Charly: usuario técnico (API)</field>
+        <field name="comment">Solo para el usuario técnico que usa el backend de la app. Llama a sc.app.api.</field>
+    </record>
+    <record id="group_app_manager" model="res.groups">
+        <field name="name">App Super Charly: administrar beneficios</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>
