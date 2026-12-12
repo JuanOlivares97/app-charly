@@ -1,0 +1,65 @@
+# Probar la app completa en local
+
+Todo corre en tu equipo contra la **copia local** de Odoo. Nada toca producción.
+
+## 1. Odoo local (módulo supercharly_app)
+
+Con el Docker del ERP levantado (`supercharly-erp`):
+
+```bash
+bash odoo/instalar-local.sh        # copia el módulo al ERP local e instala/actualiza en la base "odoo"
+bash odoo/seed-local.sh            # reglas de código de barras, horarios, usuario app-movil + llave en backend/.env,
+                                   # y la promo "Descuento 10% Super Clientes" (Súper Charly)
+```
+
+El módulo queda en *Punto de Venta > App Super Charly*: Movimientos, Cupones canjeables,
+Puntos extra (multiplicadores) y Ajustes (pesos por punto, bono de bienvenida, días de vencimiento).
+
+> El módulo se copia a `Odoo ERP/addons` pero está excluido de git allí: **no hagas commit ni push en el repo del ERP**, porque despliega a producción.
+
+## 2. Backend
+
+```bash
+cd backend
+docker compose up -d                 # Postgres en el puerto 5433
+python -m uv sync
+python -m uv run alembic upgrade head
+python -m uv run fastapi dev app/main.py --host 0.0.0.0 --port 8000
+```
+
+Primera vez, trae locales, catálogo y ofertas desde Odoo (después lo hace solo cada pocos minutos):
+
+```bash
+curl -X POST http://localhost:8000/admin/sync -H "X-Admin-Key: <ADMIN_API_KEY de backend/.env>"
+```
+
+Pruebas: `python -m uv run pytest`.
+
+## 3. App
+
+```bash
+cd mobile
+cp .env.example .env.local           # EXPO_PUBLIC_API_URL=http://localhost:8000
+npm install
+npx expo start
+```
+
+- **Navegador:** tecla `w`. Sirve para revisar todas las pantallas.
+- **Teléfono con Expo Go:** en `.env.local` pon la IP de tu PC en la red (ej. `http://192.168.101.4:8000`) y en `backend/.env` `PUBLIC_BASE_URL` con la misma IP para que carguen las fotos. Escanea el QR de la terminal.
+- **Push:** en Android, Expo Go ya no recibe push remoto. Hace falta un *development build*:
+  `npx eas-cli@latest init` (agrega el projectId a app.json) y `npx eas-cli@latest build --profile development`.
+
+## Usuarios de prueba (base local)
+
+| Correo | Clave | Notas |
+|---|---|---|
+| camila@correo.cl | clave1234 | Adulta, RUT 12.345.678-5, ya canjeó un cupón de $1.000 |
+| pedro@prueba.cl | clave1234 | Menor de 18: no ve alcohol |
+
+## Probar puntos en caja (PdV local)
+
+1. Abre una sesión de PdV de Súper Charly o Bomba de Charly.
+2. Escanea (o escribe) el código del QR de la app: identifica al cliente y aplica el 10% Super Cliente.
+3. Paga: a los pocos segundos la app muestra "Sumaste $X" en la billetera ($1 por cada $1.000, sin tabaco).
+4. Para usar el saldo: en el PdV elige la recompensa "Billetera Charly Points".
+5. Cupón: en el PdV ingresa el código del cupón (ej. `044e-...`).

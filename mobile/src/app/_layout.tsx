@@ -1,18 +1,74 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import {
+  Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black_Italic, useFonts,
+} from '@expo-google-fonts/nunito';
+import * as Notifications from 'expo-notifications';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { api } from '@/lib/api';
+import { AuthProvider, useAuth } from '@/lib/auth';
+import { colors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+/** "supercharly://ofertas/12" -> "/ofertas/12" */
+function linkToPath(url: unknown): string | null {
+  if (typeof url !== 'string' || !url) return null;
+  const path = url.replace(/^supercharly:\/\//, '/').replace(/^\/+/, '/');
+  return path.startsWith('/') ? path : null;
+}
+
+function useNotificationTaps(enabled: boolean) {
+  const last = Platform.OS === 'web' ? undefined : Notifications.useLastNotificationResponse(); // eslint-disable-line react-hooks/rules-of-hooks
+  useEffect(() => {
+    if (!enabled || !last || last.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+    const data = last.notification.request.content.data as { url?: string; notification_id?: number };
+    if (data?.notification_id) api(`/notifications/${data.notification_id}/opened`, { method: 'POST' }).catch(() => {});
+    const path = linkToPath(data?.url);
+    if (path) router.push(path as never);
+  }, [enabled, last]);
+}
+
+function RootNavigator() {
+  const { ready, profile } = useAuth();
+  const loggedIn = Boolean(profile);
+  useNotificationTaps(loggedIn);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+      <Stack.Protected guard={!loggedIn}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      <Stack.Protected guard={loggedIn}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="identificarme" />
+        <Stack.Screen name="cupones" />
+        <Stack.Screen name="notificaciones" />
+        <Stack.Screen name="ofertas/[id]" />
+        <Stack.Screen name="catalogo/[slug]" />
+        <Stack.Screen name="cuenta" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black_Italic,
+  });
+  if (!fontsLoaded) return null;
+  return (
+    <AuthProvider>
+      <StatusBar style="light" />
+      <RootNavigator />
+    </AuthProvider>
   );
 }
