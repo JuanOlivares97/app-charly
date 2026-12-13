@@ -6,7 +6,8 @@ const ACCESS = 'sc_access';
 const REFRESH = 'sc_refresh';
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  /** `detail.code` cuando el backend lo manda (ej. consultor de precios: not_found, adults_only). */
+  constructor(public status: number, message: string, public code?: string) {
     super(message);
   }
 }
@@ -65,6 +66,7 @@ async function refreshTokens(): Promise<boolean> {
 
 function errorMessage(body: any, status: number): string {
   if (typeof body?.detail === 'string') return body.detail;
+  if (typeof body?.detail?.message === 'string') return body.detail.message;
   if (Array.isArray(body?.detail)) {
     const first = body.detail[0];
     const msg = String(first?.msg ?? '').replace(/^Value error, /, '');
@@ -104,7 +106,7 @@ export async function api<T = any>(path: string, options: { method?: string; bod
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, errorMessage(data, res.status));
+  if (!res.ok) throw new ApiError(res.status, errorMessage(data, res.status), data?.detail?.code);
   return data as T;
 }
 

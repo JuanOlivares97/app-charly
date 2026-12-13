@@ -17,9 +17,11 @@ Lo que la app de fidelización necesita dentro de Odoo:
   servidor si la caja aún no lo tiene cargado.
 - Historial de compras de caja del cliente (liviano: pocos campos, paginado).
 - Banners del carrusel del inicio, administrables (campañas).
+- Consultor de precios de la app: precio con IVA y promociones de hoy por código
+  de barras, con la lógica del consultor de la sala (supercharly_price_checker).
 - API (modelo sc.app.api) para el backend FastAPI, con el usuario técnico.
 """,
-    "version": "16.0.1.2.0",
+    "version": "16.0.1.3.0",
     "license": "LGPL-3",
     "author": "Super Charly",
     "category": "Sales/Point of Sale",

@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     coupon_reminder_every: int = 6 * 3600
     run_background_jobs: bool = True
     banners_cache_seconds: int = 300  # cada cuánto se piden los banners a Odoo
+    price_check_cache_seconds: int = 600  # consultor de precios: un código encontrado
+    price_check_miss_seconds: int = 300  # un código que no existe
+    price_check_per_minute: int = 30  # consultas por cliente
 
     login_max_attempts: int = 5
     login_window_minutes: int = 15

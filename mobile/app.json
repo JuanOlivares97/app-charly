@@ -43,7 +43,15 @@
           "color": "#0E1C97"
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Super Charly usa la cámara para leer el código de barras de los productos y mostrarte su precio.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
