@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
+import { AccountDrawerProvider } from '@/components/account-drawer';
 import { api } from '@/lib/api';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { queryClient } from '@/lib/query';
@@ -73,7 +74,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <StatusBar style="light" />
-        <RootNavigator />
+        <AccountDrawerProvider>
+          <RootNavigator />
+        </AccountDrawerProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AccountAvatar } from '@/components/account-drawer';
 import { Card, ErrorBox, Loading, Screen, T } from '@/components/ui';
 import { type Wallet } from '@/lib/api';
 import { clp, longDate, shortDate, signedClp } from '@/lib/format';
@@ -18,7 +19,10 @@ export default function WalletScreen() {
       refreshing={w.loading && Boolean(data)}
       header={
         <View style={[s.header, { paddingTop: insets.top + 18 }]}>
-          <Text style={s.title}>Mi billetera</Text>
+          <View style={s.titleRow}>
+            <Text style={s.title}>Mi billetera</Text>
+            <AccountAvatar />
+          </View>
           <Text style={s.label}>Saldo disponible</Text>
           <Text style={s.balance}>{data ? clp(data.balance) : '…'}</Text>
           <Text style={s.sub}>Lo usas como descuento en Súper Charly y en Bomba de Charly.</Text>
@@ -61,6 +65,7 @@ export default function WalletScreen() {
 }
 
 const s = StyleSheet.create({
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   header: { backgroundColor: colors.primary, paddingHorizontal: 18, paddingBottom: 24 },
   title: { fontFamily: fonts.title, fontSize: 30, color: colors.white },
   label: { fontFamily: fonts.heavy, color: colors.white, marginTop: 12, fontSize: 14 },

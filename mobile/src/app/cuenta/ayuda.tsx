@@ -11,7 +11,7 @@ const FAQ = [
 
 export default function HelpScreen() {
   return (
-    <Screen header={<Header back bell={false} title="Ayuda" />}>
+    <Screen header={<Header back title="Ayuda" />}>
       {FAQ.map(([q, a]) => (
         <Card key={q} style={{ gap: 6 }}>
           <T style={{ fontFamily: fonts.heavy, fontSize: 16 }}>{q}</T>

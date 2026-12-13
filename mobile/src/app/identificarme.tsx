@@ -21,7 +21,7 @@ export default function IdentifyScreen() {
   }, []);
 
   return (
-    <Screen header={<Header back bell={false} title="Identifícate en caja" subtitle="Así sumas saldo y se aplica tu 10% Super Cliente." />}>
+    <Screen header={<Header back title="Identifícate en caja" subtitle="Así sumas saldo y se aplica tu 10% Super Cliente." />}>
       <View style={s.segment}>
         <Pressable style={[s.segBtn, tab === 'qr' && s.segActive]} onPress={() => setTab('qr')}>
           <Text style={s.segText}>Mostrar mi QR</Text>

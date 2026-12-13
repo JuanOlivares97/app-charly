@@ -26,7 +26,7 @@ export default function RecoverScreen() {
   }
 
   return (
-    <Screen header={<Header back bell={false} title="Recuperar contraseña" subtitle="Te enviamos un código a tu correo." />}>
+    <Screen header={<Header back title="Recuperar contraseña" subtitle="Te enviamos un código a tu correo." />}>
       {step === 'email' && (
         <View>
           <Field label="Correo" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="camila@correo.cl" />

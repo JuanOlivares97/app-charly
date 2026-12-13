@@ -45,7 +45,7 @@ export default function MyDataScreen() {
   }
 
   return (
-    <Screen header={<Header back bell={false} title="Mis datos" />}>
+    <Screen header={<Header back title="Mis datos" />}>
       <Card>
         <Field label="Nombre y apellido" value={name} onChangeText={setName} />
         <Field label="Teléfono" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />

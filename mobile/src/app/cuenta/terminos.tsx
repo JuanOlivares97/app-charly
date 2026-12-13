@@ -11,7 +11,7 @@ const SECTIONS = [
 
 export default function TermsScreen() {
   return (
-    <Screen header={<Header back bell={false} title="Términos y uso de datos" />}>
+    <Screen header={<Header back title="Términos y uso de datos" />}>
       {SECTIONS.map(([title, body]) => (
         <Card key={title} style={{ gap: 6 }}>
           <T style={{ fontFamily: fonts.heavy, fontSize: 16 }}>{title}</T>

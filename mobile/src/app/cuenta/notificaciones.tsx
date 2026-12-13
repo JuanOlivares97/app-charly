@@ -27,7 +27,7 @@ export default function NotificationPrefsScreen() {
     if (body.push_offers_opt_in) registerForPush().catch(() => {});
   }
   return (
-    <Screen header={<Header back bell={false} title="Notificaciones" />}>
+    <Screen header={<Header back title="Notificaciones" />}>
       <Card style={{ gap: 6 }}>
         <Toggle title="Ofertas y cupones" sub="Ofertas nuevas de tus locales. Las de alcohol solo si eres mayor de 18."
           value={profile.push_offers_opt_in} onChange={(v) => update({ push_offers_opt_in: v })} />

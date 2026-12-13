@@ -18,7 +18,7 @@ export default function PurchaseScreen() {
   return (
     <Screen
       header={
-        <Header back bell={false} title={p ? `${p.is_refund ? 'Devolución' : 'Compra'} de ${clp(Math.abs(p.total))}` : 'Compra'}>
+        <Header back title={p ? `${p.is_refund ? 'Devolución' : 'Compra'} de ${clp(Math.abs(p.total))}` : 'Compra'}>
           {p ? (
             <Text style={s.headerSub}>
               {dateTime(p.date)}{p.store ? ` · ${p.store}` : ''}

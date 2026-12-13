@@ -81,7 +81,7 @@ export default function PurchasesScreen() {
 
   return (
     <View style={s.screen}>
-      <Header back bell={false} title="Mis compras" subtitle={`Tus compras de los últimos ${months} meses en Súper Charly y Bomba de Charly.`} />
+      <Header back title="Mis compras" subtitle={`Tus compras de los últimos ${months} meses en Súper Charly y Bomba de Charly.`} />
       <FlatList
         data={rows}
         keyExtractor={(r) => String(r.purchase.id)}

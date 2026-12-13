@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, ErrorBox, Header, OfferCard, Screen, SectionTitle, T } from '@/components/ui';
+import { BannerCarousel } from '@/components/banner-carousel';
+import { Card, Header, OfferCard, Screen, SectionTitle, T } from '@/components/ui';
 import { type MyCoupon, type Offer, type Wallet } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { offersAsBanners, useBanners } from '@/lib/banners';
 import { clp } from '@/lib/format';
 import { colors, fonts } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
@@ -14,6 +16,7 @@ export default function HomeScreen() {
   const wallet = useApi<Wallet>('/wallet');
   const offers = useApi<Offer[]>('/offers');
   const coupons = useApi<{ mine: MyCoupon[] }>('/coupons');
+  const banners = useBanners();
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
@@ -25,35 +28,27 @@ export default function HomeScreen() {
 
   async function refresh() {
     setRefreshing(true);
-    await Promise.all([wallet.reload(), offers.reload(), coupons.reload()]);
+    await Promise.all([wallet.reload(), offers.reload(), coupons.reload(), banners.refetch()]);
     setRefreshing(false);
   }
 
   const firstCoupon = coupons.data?.mine?.[0];
+  const slides = banners.data?.length ? banners.data : offersAsBanners(offers.data ?? []);
+  const points = wallet.data ? wallet.data.points.toLocaleString('es-CL').replace(/,/g, '.') : wallet.error ? '—' : '…';
 
   return (
     <Screen
       refreshing={refreshing}
       onRefresh={refresh}
-      contentStyle={{ paddingTop: 0 }}
       header={
         <Header>
           <Text style={s.hello}>Hola, {profile?.first_name}</Text>
-          <Card style={s.walletCard}>
-            <View style={s.walletRow}>
-              <View>
-                <T style={s.walletLabel}>Tu saldo en la billetera</T>
-                <Text style={s.balance}>{wallet.data ? clp(wallet.data.balance) : wallet.error ? '—' : '…'}</Text>
-              </View>
-              <Pressable onPress={() => router.push('/billetera')} hitSlop={8}>
-                <Text style={s.link}>Ver movimientos</Text>
-              </Pressable>
-            </View>
-            <Button title="Identificarme en caja" variant="accent" icon="maximize" onPress={() => router.push('/identificarme')} />
-          </Card>
+          <Text style={s.points}>
+            Tienes <Text style={s.pointsNum}>{points}</Text> Charly Points
+          </Text>
         </Header>
       }>
-      {wallet.error ? <ErrorBox message={wallet.error} onRetry={wallet.reload} /> : null}
+      <BannerCarousel banners={slides} loading={banners.isLoading || (!offers.data && !offers.error)} />
       <View style={s.superCliente}>
         <View style={s.pct}>
           <Text style={s.pctText}>{profile?.super_cliente_discount ?? 10}%</Text>
@@ -91,13 +86,10 @@ export default function HomeScreen() {
 }
 
 const s = StyleSheet.create({
-  hello: { fontFamily: fonts.heavy, fontSize: 22, color: colors.white, marginTop: 12, marginBottom: 14 },
-  walletCard: { gap: 14, marginBottom: -8 },
-  walletRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  walletLabel: { fontSize: 13.5, color: colors.textMuted },
-  balance: { fontFamily: fonts.heavy, fontSize: 36, color: colors.text },
-  link: { fontFamily: fonts.heavy, color: colors.primary, textDecorationLine: 'underline', marginBottom: 8 },
-  superCliente: { backgroundColor: colors.primaryDark, borderRadius: 22, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 18 },
+  hello: { fontFamily: fonts.heavy, fontSize: 24, color: colors.white, marginTop: 10 },
+  points: { fontFamily: fonts.regular, fontSize: 16, color: 'rgba(255,255,255,0.95)', marginTop: 2 },
+  pointsNum: { fontFamily: fonts.heavy, fontSize: 17.5, color: colors.accent },
+  superCliente: { backgroundColor: colors.primaryDark, borderRadius: 22, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
   pct: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   pctText: { fontFamily: fonts.heavy, color: colors.primaryDark, fontSize: 15 },
   superText: { color: colors.white, flex: 1, fontSize: 14.5, lineHeight: 20 },

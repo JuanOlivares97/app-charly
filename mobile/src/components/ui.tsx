@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AccountAvatar } from '@/components/account-drawer';
 import { colors, fonts, radius } from '@/lib/theme';
 
 export const logoWhite = require('@/assets/brand/supercharly_logo_blanco.png');
@@ -21,10 +22,10 @@ export function T({ style, children, numberOfLines }: { style?: StyleProp<TextSt
   );
 }
 
-/** Encabezado azul del prototipo: logo, campana, título en cursiva y bajada. */
+/** Encabezado azul del prototipo: logo, círculo de la cuenta, título en cursiva y bajada. */
 export function Header({
-  title, subtitle, back, logo = true, bell = true, children,
-}: { title?: string; subtitle?: string; back?: boolean; logo?: boolean; bell?: boolean; children?: ReactNode }) {
+  title, subtitle, back, logo = true, account = !back, children,
+}: { title?: string; subtitle?: string; back?: boolean; logo?: boolean; account?: boolean; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
@@ -38,11 +39,7 @@ export function Header({
         ) : (
           <View />
         )}
-        {bell && (
-          <Pressable style={styles.bell} onPress={() => router.push('/notificaciones')} accessibilityLabel="Notificaciones">
-            <Feather name="bell" size={20} color={colors.white} />
-          </Pressable>
-        )}
+        {account ? <AccountAvatar /> : null}
       </View>
       {title ? <Text style={styles.headerTitle}>{title}</Text> : null}
       {subtitle ? <Text style={styles.headerSubtitle}>{subtitle}</Text> : null}
@@ -211,7 +208,6 @@ export const styles = StyleSheet.create({
   header: { backgroundColor: colors.primary, paddingHorizontal: 18, paddingBottom: 20 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
   headerLogo: { width: 112, height: 58 },
-  bell: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontFamily: fonts.title, fontSize: 30, color: colors.white, marginTop: 8 },
   headerSubtitle: { fontFamily: fonts.regular, fontSize: 15, color: 'rgba(255,255,255,0.88)', marginTop: 4 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16 },
