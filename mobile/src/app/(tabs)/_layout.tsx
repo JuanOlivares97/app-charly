@@ -1,8 +1,9 @@
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { router, Tabs } from 'expo-router';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScannerButton } from '@/components/scanner-button';
 import { colors, fonts } from '@/lib/theme';
 
 type IconName = keyof typeof Feather.glyphMap;
@@ -17,21 +18,6 @@ function icon(name: IconName) {
     );
   }
   return TabIcon;
-}
-
-/** Círculo central elevado: abre tu QR para identificarte en caja. */
-function ScannerButton() {
-  return (
-    <View style={s.scanSlot} pointerEvents="box-none">
-      <Pressable
-        onPress={() => router.push('/identificarme')}
-        accessibilityRole="button"
-        accessibilityLabel="Escáner: mostrar mi QR en caja"
-        style={({ pressed }) => [s.fab, pressed && { transform: [{ scale: 0.95 }] }]}>
-        <MaterialCommunityIcons name="qrcode-scan" size={30} color={colors.accent} />
-      </Pressable>
-    </View>
-  );
 }
 
 export default function TabsLayout() {
@@ -57,15 +43,3 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
-
-const s = StyleSheet.create({
-  scanSlot: { flex: 1, alignItems: 'center' },
-  fab: {
-    marginTop: -30, width: 68, height: 68, borderRadius: 34, backgroundColor: colors.primary,
-    borderWidth: 5, borderColor: colors.white, alignItems: 'center', justifyContent: 'center',
-    ...Platform.select({
-      web: { boxShadow: '0 6px 16px rgba(14,28,151,0.35)' },
-      default: { shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
-    }),
-  },
-});

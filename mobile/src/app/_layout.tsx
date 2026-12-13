@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import { AccountDrawerProvider } from '@/components/account-drawer';
+import { AnimatedSplash } from '@/components/animated-splash';
 import { api } from '@/lib/api';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { queryClient } from '@/lib/query';
@@ -40,10 +41,7 @@ function RootNavigator() {
   const loggedIn = Boolean(profile);
   useNotificationTaps(loggedIn);
 
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
-
+  // El splash nativo lo esconde <AnimatedSplash>, que sigue tapando la app hasta que la sesión esté lista.
   if (!ready) return null;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
@@ -65,6 +63,11 @@ function RootNavigator() {
   );
 }
 
+function SplashOverlay() {
+  const { ready } = useAuth();
+  return <AnimatedSplash ready={ready} />;
+}
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black_Italic,
@@ -77,6 +80,7 @@ export default function RootLayout() {
         <AccountDrawerProvider>
           <RootNavigator />
         </AccountDrawerProvider>
+        <SplashOverlay />
       </AuthProvider>
     </QueryClientProvider>
   );
