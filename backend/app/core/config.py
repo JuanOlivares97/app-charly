@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     poll_moves_every: int = 60
     coupon_reminder_every: int = 6 * 3600
     run_background_jobs: bool = True
+    banners_cache_seconds: int = 300  # cada cuánto se piden los banners a Odoo
 
     login_max_attempts: int = 5
     login_window_minutes: int = 15

@@ -16,9 +16,10 @@ Lo que la app de fidelización necesita dentro de Odoo:
 - Respaldo en la caja: un QR de un cliente registrado hoy se busca en el
   servidor si la caja aún no lo tiene cargado.
 - Historial de compras de caja del cliente (liviano: pocos campos, paginado).
+- Banners del carrusel del inicio, administrables (campañas).
 - API (modelo sc.app.api) para el backend FastAPI, con el usuario técnico.
 """,
-    "version": "16.0.1.1.0",
+    "version": "16.0.1.2.0",
     "license": "LGPL-3",
     "author": "Super Charly",
     "category": "Sales/Point of Sale",

@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import admin, auth, catalog, engagement, health, me, purchases, wallet
+from app.api import admin, auth, banners, catalog, engagement, health, me, purchases, wallet
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.odoo.client import get_odoo
@@ -66,5 +66,5 @@ if settings.app_env == "dev":
 settings.media_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
 
-for module in (health, auth, me, wallet, purchases, catalog, engagement, admin):
+for module in (health, auth, me, wallet, purchases, banners, catalog, engagement, admin):
     app.include_router(module.router)

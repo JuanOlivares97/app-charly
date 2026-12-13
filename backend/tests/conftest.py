@@ -23,6 +23,17 @@ class FakeOdoo:
 
     def api(self, method, *args):
         self.calls.append(method)
+        if method == "banners":
+            return [
+                {"id": 1, "title": "2x1 en bebidas", "subtitle": "Súper Charly", "badge": "Solo esta semana",
+                 "background_color": "#EEB80B", "text_style": "dark", "deep_link": "supercharly://ofertas/12",
+                 "adults_only": False, "campaign": None, "has_image": True, "write_date": "2026-12-12 10:00:00"},
+                {"id": 2, "title": "Cervezas", "subtitle": None, "badge": None, "background_color": "#1D3C8F",
+                 "text_style": "light", "deep_link": None, "adults_only": True, "campaign": "navidad",
+                 "has_image": False, "write_date": "2026-12-12 10:00:00"},
+            ]
+        if method == "banner_images":
+            return {str(i): "iVBORw0KGgo=" for i in args[0]}
         if method == "purchases":
             partner, before, limit = args
             ids = sorted((i for i, p in self.orders.items() if p == partner and (not before or i < before)), reverse=True)
