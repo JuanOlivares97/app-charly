@@ -58,6 +58,7 @@ function RootNavigator() {
         <Stack.Screen name="cuenta" />
         <Stack.Screen name="compras/index" />
         <Stack.Screen name="compras/[id]" />
+        <Stack.Screen name="consultor" />
       </Stack.Protected>
     </Stack>
   );
