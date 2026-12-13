@@ -13,7 +13,6 @@ import { barcodeType, checkPrice, type PriceCheck, type PriceCheckStore } from '
 import { colors, fonts, radius } from '@/lib/theme';
 
 const BARCODES: BarcodeType[] = ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39', 'code93', 'itf14', 'codabar'];
-const SAME_CODE_PAUSE = 4000; // ms: la cámara lee el mismo código muchas veces por segundo
 
 const STORE_ICONS = {
   super: require('@/assets/brand/supercharly_icono.png'),
@@ -43,8 +42,11 @@ export default function PriceCheckerScreen() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PriceCheck | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
+  // La cámara entrega el mismo código muchas veces por segundo: se toma la primera lectura y
+  // se deja de escanear hasta que el cliente toque "Escanear otro producto".
+  const [scanning, setScanning] = useState(true);
   const busy = useRef(false);
-  const last = useRef<{ code: string; at: number }>({ code: '', at: 0 });
+  const locked = useRef(false);
 
   if (!profile) return <Redirect href="/login" />;
 
@@ -52,7 +54,6 @@ export default function PriceCheckerScreen() {
     const clean = code.trim();
     if (!clean || busy.current) return;
     busy.current = true;
-    last.current = { code: clean, at: Date.now() };
     setLoading(true);
     setFailure(null);
     try {
@@ -64,16 +65,23 @@ export default function PriceCheckerScreen() {
         : { message: 'Algo salió mal. Intenta de nuevo.', scanned: clean });
     } finally {
       busy.current = false;
-      last.current.at = Date.now();
       setLoading(false);
     }
   }
 
   function onScanned({ data, type }: BarcodeScanningResult) {
     const code = (data ?? '').trim();
-    if (!code || busy.current) return;
-    if (code === last.current.code && Date.now() - last.current.at < SAME_CODE_PAUSE) return;
+    if (!code || locked.current || busy.current) return;
+    locked.current = true;
+    setScanning(false);
     lookup(code, barcodeType(type));
+  }
+
+  function scanAgain() {
+    locked.current = false;
+    setResult(null);
+    setFailure(null);
+    setScanning(true);
   }
 
   function submitManual() {
@@ -90,10 +98,10 @@ export default function PriceCheckerScreen() {
             <CameraView
               style={StyleSheet.absoluteFill}
               facing="back"
-              active={focused}
-              enableTorch={torch}
+              active={focused && scanning}
+              enableTorch={torch && scanning}
               barcodeScannerSettings={{ barcodeTypes: BARCODES }}
-              onBarcodeScanned={focused ? onScanned : undefined}
+              onBarcodeScanned={focused && scanning ? onScanned : undefined}
             />
             <View style={s.frame} pointerEvents="none">
               <View style={s.scanLine} />
@@ -104,7 +112,14 @@ export default function PriceCheckerScreen() {
                 <MaterialCommunityIcons name={torch ? 'flashlight-off' : 'flashlight'} size={22} color={colors.white} />
               </Pressable>
             ) : null}
-            <Text style={s.cameraHint}>Apunta al código de barras</Text>
+            {scanning ? (
+              <Text style={s.cameraHint}>Apunta al código de barras</Text>
+            ) : (
+              <View style={s.paused}>
+                <Button title="Escanear otro producto" variant="accent" icon="maximize" onPress={scanAgain}
+                  loading={loading} style={{ alignSelf: 'stretch' }} />
+              </View>
+            )}
           </>
         ) : (
           <View style={s.noCamera}>
@@ -242,6 +257,7 @@ const s = StyleSheet.create({
     position: 'absolute', bottom: 12, alignSelf: 'center', color: colors.white, fontFamily: fonts.bold, fontSize: 13,
     backgroundColor: 'rgba(7,15,82,0.65)', paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill, overflow: 'hidden',
   },
+  paused: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(7,15,82,0.82)', justifyContent: 'center', padding: 28 },
   noCamera: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 22 },
   noCameraText: { color: colors.white, fontFamily: fonts.semibold, fontSize: 14.5, textAlign: 'center' },
   center: { alignItems: 'center', gap: 8 },
