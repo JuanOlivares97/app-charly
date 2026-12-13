@@ -440,6 +440,118 @@ class ScAppApi(models.AbstractModel):
             result.append(data)
         return result
 
+    # ------------------------------------------------------------------ consultor de precios
+    def _price_checker_for(self, company):
+        """Consultor de la sala de esa empresa (su caja de referencia) o uno en memoria."""
+        Checker = self.env["sc.price.checker"].sudo()
+        checker = Checker.search([("company_id", "=", company.id)], order="id", limit=1)
+        return checker or Checker.new({
+            "name": "App", "company_id": company.id, "show_promotions": True, "show_unit_price": True,
+        })
+
+    def _price_find(self, company, codes):
+        """Producto de la empresa con alguno de los códigos (en orden de preferencia)."""
+        scope = [("company_id", "in", (False, company.id)), ("sale_ok", "=", True)]
+        Product = self.env["product.product"].sudo().with_company(company).with_context(active_test=True)
+        found = Product.search([("barcode", "in", codes)] + scope, order="company_id, id")
+        by_code = {}
+        for p in found:
+            by_code.setdefault(p.barcode, p)
+        if "sc.product.barcode" in self.env:
+            extras = self.env["sc.product.barcode"].sudo().search([
+                ("name", "in", codes), ("company_id", "in", (False, company.id)),
+                ("product_id.active", "=", True), ("product_id.sale_ok", "=", True),
+            ], order="company_id, id")
+            for e in extras:
+                by_code.setdefault(e.name, e.product_id.with_company(company))
+        packs = self.env["product.packaging"].sudo().search([
+            ("barcode", "in", codes), ("company_id", "in", (False, company.id)),
+        ])
+        for pk in packs:
+            p = pk.product_id
+            if p.active and p.sale_ok and p.company_id.id in (False, company.id):
+                by_code.setdefault(pk.barcode, p.with_company(company))
+        for code in codes:
+            if code in by_code:
+                return by_code[code], code
+        product = Product.search([("default_code", "=ilike", codes[0])] + scope, order="company_id, id", limit=1)
+        return (product, codes[0]) if product else (Product, None)
+
+    def _price_store(self, company, product, code):
+        Order = self.env["pos.order"]
+        tmpl = product.product_tmpl_id
+        payload = {
+            "company_id": company.id,
+            "store": company.x_app_store_name or company.name,
+            "product_id": product.id,
+            "name": product.with_context(display_default_code=False, lang="es_CL").display_name,
+            "matched_barcode": code,
+            "category": product.categ_id.complete_name,
+            "is_tobacco": Order._sc_app_is_tobacco(product),
+            "age_restricted": bool(tmpl["sc_age_restricted"]) if "sc_age_restricted" in tmpl._fields else False,
+            "has_image": bool(product.image_128),
+            "write_date": _dt(max(product.write_date, tmpl.write_date)),
+            "promotions": [],
+            "offer_name": None,
+            "unit_price_label": None,
+        }
+        if "sc.price.checker" not in self.env:
+            # Sin el consultor de la sala: precio de la ficha con IVA y sin promociones
+            taxes = product.taxes_id.filtered(lambda t: t.company_id == company)
+            price = product.lst_price
+            if taxes:
+                price = taxes.compute_all(price, company.currency_id, 1.0, product=product)["total_included"]
+            payload.update(price=round(price), regular_price=round(price))
+            return payload
+        checker = self._price_checker_for(company)
+        price = checker._sc_price(product)
+        offer_price, offer_name, promos = None, None, []
+        for promo in checker._sc_active_promotions():
+            try:
+                match = checker._sc_promo_match(promo, product)
+                if not match:
+                    continue
+                unit = checker._sc_offer_price(promo, price) if match == "main" else None
+                # La caja aplica una sola promoción por unidad: la de mayor prioridad
+                if unit is not None and offer_price is None and unit < price:
+                    offer_price, offer_name = unit, promo.sc_web_badge or promo.name
+                    continue
+                promos.append({"id": promo.id, "name": promo.name,
+                               "text": checker._sc_promo_text(promo, match, price)})
+            except Exception:  # pylint: disable=broad-except
+                continue
+        final = offer_price if offer_price is not None else price
+        unit_label = None
+        if hasattr(tmpl, "_sc_content"):
+            qty, uom = tmpl._sc_content()
+            if qty and (uom != "u" or qty > 1):
+                unit_price, word = tmpl._sc_unit_price(final)
+                if unit_price:
+                    from odoo.addons.supercharly_stock.models.fleje_format import format_clp
+                    unit_label = "%s por %s" % (format_clp(unit_price), word)
+        payload.update(price=final, regular_price=price, offer_name=offer_name,
+                       promotions=promos[:4], unit_price_label=unit_label)
+        return payload
+
+    @api.model
+    def price_lookup(self, codes):
+        """Precio con IVA y promociones de hoy de un código escaneado en la app, por local.
+
+        codes: formas posibles del código, la más probable primero (el backend las arma:
+        con y sin ceros a la izquierda, UPC-A ↔ EAN-13, UPC-E expandido…).
+        """
+        self._check()
+        codes = [str(c).strip()[:64] for c in (codes or []) if str(c).strip()][:12]
+        if not codes:
+            return []
+        result = []
+        companies = self.env["res.company"].sudo().search([("x_app_show", "=", True)])
+        for company in companies:
+            product, code = self._price_find(company, codes)
+            if product:
+                result.append(self._price_store(company, product, code))
+        return result
+
     @api.model
     def banners(self):
         """Banners vigentes del carrusel, sin imágenes (el backend las pide solo si cambiaron)."""

@@ -20,6 +20,22 @@ class FakeOdoo:
         # 45 compras del primer cliente (ids 1..45); la 7 es de otro cliente
         self.orders = {i: 100 for i in range(1, 46)}
         self.orders[7] = 999
+        # Consultor de precios: código guardado en Odoo -> filas por local
+        def row(pid, company, store, name, category, price, regular=None, **kw):
+            return {"company_id": company, "store": store, "product_id": pid, "name": name, "matched_barcode": None,
+                    "category": category, "is_tobacco": False, "age_restricted": False, "has_image": True,
+                    "write_date": "2026-12-01 10:00:00", "promotions": [], "offer_name": None,
+                    "unit_price_label": None, "price": price, "regular_price": regular or price, **kw}
+        self.prices = {
+            "0012345678905": [
+                row(10, 1, "Bomba de Charly", "Bebida 1,5 L", "Bomba de Charly / Bebidas", 2290),
+                row(10, 9, "Súper Charly", "Bebida 1,5 L", "Súper Charly / Bebidas", 1990, 2290,
+                    offer_name="Oferta semana", unit_price_label="$1.327 por litro",
+                    promotions=[{"id": 12, "name": "3 bebidas", "text": "3 x $5.000 ($1.667 c/u)"}]),
+            ],
+            "7802100003539": [row(916, 1, "Bomba de Charly", "6PACK COORS", "Bomba de Charly / Cervezas", 6600)],
+            "7801234000012": [row(50, 9, "Súper Charly", "Cigarros X", "Súper Charly / Tabaquería", 4000, is_tobacco=True)],
+        }
 
     def api(self, method, *args):
         self.calls.append(method)
@@ -32,6 +48,10 @@ class FakeOdoo:
                  "text_style": "light", "deep_link": None, "adults_only": True, "campaign": "navidad",
                  "has_image": False, "write_date": "2026-12-12 10:00:00"},
             ]
+        if method == "price_lookup":
+            return [dict(r) for code in args[0] for r in self.prices.get(code, [])][:2]
+        if method == "product_images":
+            return {str(i): "iVBORw0KGgo=" for i in args[0]}
         if method == "banner_images":
             return {str(i): "iVBORw0KGgo=" for i in args[0]}
         if method == "purchases":

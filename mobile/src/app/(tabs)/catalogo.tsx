@@ -1,7 +1,7 @@
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ProductCard } from '@/components/product-card';
 import { Badge18, Card, ErrorBox, Header, Loading, Screen, SectionTitle, T } from '@/components/ui';
@@ -37,7 +37,24 @@ export default function CatalogScreen() {
         <TextInput value={q} onChangeText={setQ} placeholder="Busca un producto" placeholderTextColor="#8A8FA8"
           style={s.searchInput} returnKeyType="search" />
         {q ? <Feather name="x" size={18} color={colors.textMuted} onPress={() => setQ('')} /> : null}
+        <Pressable onPress={() => router.push('/consultor')} hitSlop={8} accessibilityRole="button"
+          accessibilityLabel="Consultor de precios: escanear un código de barras">
+          <MaterialCommunityIcons name="barcode-scan" size={22} color={colors.primary} />
+        </Pressable>
       </View>
+
+      {!results ? (
+        <Card style={s.checker} onPress={() => router.push('/consultor')}>
+          <View style={s.checkerIcon}>
+            <MaterialCommunityIcons name="barcode-scan" size={26} color={colors.accent} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.checkerTitle}>Consultor de precios</Text>
+            <T style={s.catSub}>Escanea un producto y mira su precio y ofertas de hoy</T>
+          </View>
+          <Feather name="chevron-right" size={22} color={colors.textMuted} />
+        </Card>
+      ) : null}
 
       {results ? (
         <>
@@ -80,4 +97,7 @@ const s = StyleSheet.create({
   cat: { width: '48%', minHeight: 82, justifyContent: 'center' },
   catName: { fontFamily: fonts.heavy, fontSize: 16, color: colors.text, flexShrink: 1 },
   catSub: { fontSize: 12.5, color: colors.textMuted, marginTop: 2 },
+  checker: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
+  checkerIcon: { width: 46, height: 46, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  checkerTitle: { fontFamily: fonts.heavy, fontSize: 16, color: colors.text },
 });
