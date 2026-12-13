@@ -19,3 +19,17 @@ Se administran en Odoo (campañas de marketing). Si la lista viene vacía o el e
 ```
 
 Campos en Odoo sugeridos: nombre, título, bajada, etiqueta, imagen, color de fondo, estilo de texto, enlace, secuencia, fecha inicio/fin, activo, empresa (Súper Charly / Bomba de Charly).
+
+## Cómo está hecho (backend y Odoo)
+
+- Odoo: menú Punto de Venta → App Super Charly → **Banners del inicio** (modelo `sc.app.banner`).
+  Campos: nombre interno, campaña (código para medir), título, bajada, etiqueta, imagen, color de fondo,
+  estilo de texto, enlace, orden, desde/hasta (hora de Chile), local, solo mayores de 18, activo.
+  La lista muestra el estado: Programado, En la app o Terminado.
+- Los banners "solo mayores de 18" no se le muestran a los menores.
+- Backend: pide los banners a Odoo como mucho una vez cada 5 minutos para todos los clientes
+  (`BANNERS_CACHE_SECONDS`), y cada imagen solo cuando el banner cambia. Las imágenes quedan en
+  `media/banners/<id>-<fecha de cambio>.<ext>`, así una imagen nueva tiene otra URL.
+  Si Odoo no responde, sigue entregando los últimos banners.
+- Respuesta con `Cache-Control: private, max-age=300`.
+- Base local: hay 4 banners de prueba ("Prueba: …"), uno programado a futuro que no se ve y uno solo para adultos.

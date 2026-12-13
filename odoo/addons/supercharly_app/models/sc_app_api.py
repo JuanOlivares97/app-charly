@@ -441,6 +441,46 @@ class ScAppApi(models.AbstractModel):
         return result
 
     @api.model
+    def banners(self):
+        """Banners vigentes del carrusel, sin imágenes (el backend las pide solo si cambiaron)."""
+        self._check()
+        Banner = self.env["sc.app.banner"].sudo()
+        today = Banner._sc_today()
+        rows = Banner.search_read(
+            [
+                ("active", "=", True),
+                "|", ("date_from", "=", False), ("date_from", "<=", today),
+                "|", ("date_to", "=", False), ("date_to", ">=", today),
+            ],
+            ["title", "subtitle", "badge", "background_color", "text_style", "deep_link",
+             "adults_only", "campaign", "sequence", "write_date"],
+        )
+        # La imagen vive en ir.attachment: preguntar ahí evita leer los bytes
+        with_image = set(self.env["ir.attachment"].sudo().search([
+            ("res_model", "=", "sc.app.banner"), ("res_field", "=", "image"),
+            ("res_id", "in", [r["id"] for r in rows]),
+        ]).mapped("res_id")) if rows else set()
+        return [{
+            "id": r["id"],
+            "title": r["title"] or None,
+            "subtitle": r["subtitle"] or None,
+            "badge": r["badge"] or None,
+            "background_color": r["background_color"],
+            "text_style": r["text_style"],
+            "deep_link": r["deep_link"] or None,
+            "adults_only": r["adults_only"],
+            "campaign": r["campaign"] or None,
+            "has_image": r["id"] in with_image,
+            "write_date": _dt(r["write_date"]),
+        } for r in rows]
+
+    @api.model
+    def banner_images(self, banner_ids):
+        self._check()
+        banners = self.env["sc.app.banner"].sudo().browse([int(i) for i in banner_ids]).exists()
+        return {b.id: (b.image.decode() if b.image else None) for b in banners}
+
+    @api.model
     def stores(self):
         self._check()
         companies = self.env["res.company"].sudo().search([("x_app_show", "=", True)])

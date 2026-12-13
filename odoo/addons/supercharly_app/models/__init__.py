@@ -3,6 +3,7 @@ from . import res_partner
 from . import sc_app_point_move
 from . import sc_app_points_rule
 from . import sc_app_coupon_template
+from . import sc_app_banner
 from . import loyalty_card
 from . import pos_order
 from . import pos_session

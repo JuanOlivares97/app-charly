@@ -5,3 +5,5 @@ access_rule_user,sc.app.points.rule user,model_sc_app_points_rule,point_of_sale.
 access_rule_manager,sc.app.points.rule manager,model_sc_app_points_rule,group_app_manager,1,1,1,1
 access_coupon_user,sc.app.coupon.template user,model_sc_app_coupon_template,point_of_sale.group_pos_user,1,0,0,0
 access_coupon_manager,sc.app.coupon.template manager,model_sc_app_coupon_template,group_app_manager,1,1,1,1
+access_banner_user,sc.app.banner user,model_sc_app_banner,point_of_sale.group_pos_user,1,0,0,0
+access_banner_manager,sc.app.banner manager,model_sc_app_banner,group_app_manager,1,1,1,1
