@@ -3,6 +3,14 @@ export function clp(amount: number | null | undefined): string {
   return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('es-CL').replace(/,/g, '.');
 }
 
+/** "10% de descuento en Súper Charly" según la promoción Super Cliente de Odoo, o null si no hay. */
+export function superClienteDiscount(p: { super_cliente: boolean; super_cliente_discount: number; super_cliente_stores?: { store_name: string }[] } | null): string | null {
+  if (!p?.super_cliente || !p.super_cliente_discount) return null;
+  const stores = p.super_cliente_stores ?? [];
+  const where = stores.length === 1 ? ` en ${stores[0].store_name}` : '';
+  return `${String(p.super_cliente_discount).replace('.', ',')}% de descuento${where}`;
+}
+
 export function signedClp(amount: number): string {
   return (amount >= 0 ? '+' : '') + clp(amount);
 }

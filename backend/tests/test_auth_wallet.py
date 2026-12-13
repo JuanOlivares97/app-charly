@@ -57,3 +57,22 @@ def test_redeem_coupon_balance(client):
 
 def test_requires_login(client):
     assert client.get("/wallet").status_code == 401
+
+
+def test_super_cliente_discount_comes_from_odoo(client, fake_odoo):
+    from app.services import super_cliente as sc
+
+    sc.clear_cache()
+    token = register(client).json()["access_token"]
+    me = client.get("/me", headers=auth(token)).json()
+    assert me["super_cliente"] and me["super_cliente_discount"] == 10
+    assert me["super_cliente_stores"] == [{"store_id": 9, "store_name": "Súper Charly", "discount": 10}]
+    client.get("/me", headers=auth(token))
+    assert fake_odoo.calls.count("super_cliente") == 1  # en caché
+    # Sin promoción vigente en Odoo: no es Super Cliente y la app oculta el descuento
+    sc.clear_cache()
+    fake_odoo.api_orig = fake_odoo.api
+    fake_odoo.api = lambda m, *a: {"discount": 0, "stores": []} if m == "super_cliente" else fake_odoo.api_orig(m, *a)
+    me = client.get("/me", headers=auth(token)).json()
+    assert me["super_cliente"] is False and me["super_cliente_discount"] == 0
+    sc.clear_cache()

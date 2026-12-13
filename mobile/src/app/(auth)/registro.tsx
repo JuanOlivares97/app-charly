@@ -61,7 +61,7 @@ export default function RegisterScreen() {
       <ScrollView contentContainerStyle={[s.content, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 30 }]} keyboardShouldPersistTaps="handled">
         <Image source={logoColor} style={s.logo} contentFit="contain" accessibilityLabel="Súper Charly" />
         <Text style={s.title}>Crea tu cuenta</Text>
-        <T style={s.subtitle}>Suma saldo en cada compra y queda como Super Cliente con 10% de descuento.</T>
+        <T style={s.subtitle}>Suma saldo en cada compra y queda como Super Cliente con descuento al identificarte en caja.</T>
         <Field label="RUT" placeholder="12.345.678-5" value={f.rut} onChangeText={(v) => set('rut')(formatRut(v))}
           autoCapitalize="characters" error={errors.rut} />
         <Field label="Nombre y apellido" placeholder="Camila Rojas" value={f.name} onChangeText={set('name')}

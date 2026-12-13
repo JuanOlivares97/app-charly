@@ -72,6 +72,39 @@ class ScAppApi(models.AbstractModel):
             "point_value": 1,
         }
 
+    @api.model
+    def super_cliente(self):
+        """Descuento Super Cliente vigente hoy, leído de las promociones de cada local.
+
+        Es la promoción por porcentaje cuyo dominio de contacto revisa x_app_registered
+        (ej. "Descuento 10% Super Clientes"). Cambiarla o apagarla en Odoo se ve en la app.
+        """
+        self._check()
+        if "sc.promotion" not in self.env:
+            return {"discount": 0, "stores": []}
+        promos = self.env["sc.promotion"].sudo().search([
+            ("enabled", "=", True),
+            ("use_partner_domain", "=", True),
+            ("partner_domain", "ilike", "x_app_registered"),
+            ("operation", "=", "porcentaje"),
+        ], order="sequence, id")
+        stores = {}
+        for promo in promos:
+            if hasattr(promo, "sc_is_active_today") and not promo.sc_is_active_today():
+                continue
+            company = promo.company_id
+            pct = float(promo.reward_qty or 0)
+            if pct > 0 and pct > stores.get(company.id, {}).get("discount", 0):
+                stores[company.id] = {
+                    "company_id": company.id,
+                    "store": company.x_app_store_name or company.name,
+                    "discount": pct,
+                    "promotion_id": promo.id,
+                    "name": promo.name,
+                }
+        items = sorted(stores.values(), key=lambda s: -s["company_id"])
+        return {"discount": max((s["discount"] for s in items), default=0), "stores": items}
+
     # ------------------------------------------------------------------ cuenta
     @api.model
     def register(self, vals):

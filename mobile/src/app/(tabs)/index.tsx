@@ -7,12 +7,13 @@ import { Card, Header, OfferCard, Screen, SectionTitle, T } from '@/components/u
 import { type MyCoupon, type Offer, type Wallet } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { offersAsBanners, useBanners } from '@/lib/banners';
-import { clp } from '@/lib/format';
+import { clp, superClienteDiscount } from '@/lib/format';
 import { colors, fonts } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 
 export default function HomeScreen() {
   const { profile, welcomePoints, clearWelcome } = useAuth();
+  const superCliente = superClienteDiscount(profile);
   const wallet = useApi<Wallet>('/wallet');
   const offers = useApi<Offer[]>('/offers');
   const coupons = useApi<{ mine: MyCoupon[] }>('/coupons');
@@ -49,15 +50,17 @@ export default function HomeScreen() {
         </Header>
       }>
       <BannerCarousel banners={slides} loading={banners.isLoading || (!offers.data && !offers.error)} />
-      <View style={s.superCliente}>
-        <View style={s.pct}>
-          <Text style={s.pctText}>{profile?.super_cliente_discount ?? 10}%</Text>
+      {superCliente ? (
+        <View style={s.superCliente}>
+          <View style={s.pct}>
+            <Text style={s.pctText}>{String(profile?.super_cliente_discount).replace('.', ',')}%</Text>
+          </View>
+          <T style={s.superText}>
+            <Text style={{ fontFamily: fonts.heavy }}>Eres Super Cliente. </Text>
+            Tienes {superCliente} cada vez que te identificas en caja.
+          </T>
         </View>
-        <T style={s.superText}>
-          <Text style={{ fontFamily: fonts.heavy }}>Eres Super Cliente. </Text>
-          Tienes {profile?.super_cliente_discount ?? 10}% de descuento cada vez que te identificas en caja.
-        </T>
-      </View>
+      ) : null}
 
       <SectionTitle title="Ofertas de la semana" action="Ver todas" onAction={() => router.push('/ofertas')} />
       {offers.data && offers.data.length === 0 ? <T style={{ color: colors.textMuted }}>No hay ofertas vigentes por ahora.</T> : null}

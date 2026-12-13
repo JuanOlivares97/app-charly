@@ -120,7 +120,8 @@ export type Profile = {
   birthdate: string;
   is_adult: boolean;
   super_cliente: boolean;
-  super_cliente_discount: number;
+  super_cliente_discount: number; // % de la promoción Super Cliente en Odoo (0 si no hay)
+  super_cliente_stores: { store_id: number; store_name: string; discount: number }[];
   preferred_store_id: number | null;
   push_offers_opt_in: boolean;
   email_marketing_opt_in: boolean;

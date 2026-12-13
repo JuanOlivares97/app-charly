@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     price_check_cache_seconds: int = 600  # consultor de precios: un código encontrado
     price_check_miss_seconds: int = 300  # un código que no existe
     price_check_per_minute: int = 30  # consultas por cliente
+    super_cliente_cache_seconds: int = 300  # cada cuánto se lee el % Super Cliente en Odoo
 
     login_max_attempts: int = 5
     login_window_minutes: int = 15

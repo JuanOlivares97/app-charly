@@ -48,6 +48,9 @@ class FakeOdoo:
                  "text_style": "light", "deep_link": None, "adults_only": True, "campaign": "navidad",
                  "has_image": False, "write_date": "2026-12-12 10:00:00"},
             ]
+        if method == "super_cliente":
+            return {"discount": 10.0, "stores": [{"company_id": 9, "store": "Súper Charly", "discount": 10.0,
+                                                  "promotion_id": 514, "name": "Descuento 10% Super Clientes"}]}
         if method == "price_lookup":
             return [dict(r) for code in args[0] for r in self.prices.get(code, [])][:2]
         if method == "product_images":
@@ -93,8 +96,11 @@ class FakeOdoo:
 
 @pytest.fixture()
 def fake_odoo(monkeypatch):
+    from app.services import super_cliente
+
     fake = FakeOdoo()
     monkeypatch.setattr("app.api.deps.get_odoo", lambda: fake)
+    super_cliente.clear_cache()
     return fake
 
 

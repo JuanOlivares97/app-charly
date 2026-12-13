@@ -4,7 +4,8 @@ import QRCode from 'react-native-qrcode-svg';
 
 import { Card, ErrorBox, Header, Loading, Screen, T } from '@/components/ui';
 import { api, type Wallet } from '@/lib/api';
-import { clp } from '@/lib/format';
+import { useAuth } from '@/lib/auth';
+import { clp, superClienteDiscount } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 
@@ -13,6 +14,7 @@ type Qr = { qr_value: string; display_code: string; rut: string };
 export default function IdentifyScreen() {
   const qr = useApi<Qr>('/me/qr');
   const wallet = useApi<Wallet>('/wallet');
+  const superCliente = superClienteDiscount(useAuth().profile);
   const [tab, setTab] = useState<'qr' | 'scan'>('qr');
   const [useBalance, setUseBalance] = useState(false);
 
@@ -21,7 +23,7 @@ export default function IdentifyScreen() {
   }, []);
 
   return (
-    <Screen header={<Header back title="Identifícate en caja" subtitle="Así sumas saldo y se aplica tu 10% Super Cliente." />}>
+    <Screen header={<Header back title="Identifícate en caja" subtitle={superCliente ? `Así sumas saldo y se aplica tu ${superCliente}.` : 'Así sumas saldo en cada compra.'} />}>
       <View style={s.segment}>
         <Pressable style={[s.segBtn, tab === 'qr' && s.segActive]} onPress={() => setTab('qr')}>
           <Text style={s.segText}>Mostrar mi QR</Text>

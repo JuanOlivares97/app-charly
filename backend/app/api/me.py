@@ -8,11 +8,13 @@ from app.core.db import get_db, utcnow
 from app.core.rut import format_rut
 from app.core.security import current_customer
 from app.models import Customer, Device, Event, RefreshToken
+from app.services.super_cliente import super_cliente
 
 router = APIRouter(tags=["cuenta"])
 
 
 def profile_payload(c: Customer, points: float | None = None) -> dict:
+    sc = super_cliente()  # % de la promoción Super Cliente en Odoo (en caché)
     return {
         "id": c.id,
         "name": c.name,
@@ -22,8 +24,9 @@ def profile_payload(c: Customer, points: float | None = None) -> dict:
         "phone": c.phone,
         "birthdate": c.birthdate.isoformat(),
         "is_adult": c.is_adult,
-        "super_cliente": True,  # todo cliente registrado en la app tiene el 10%
-        "super_cliente_discount": 10,
+        "super_cliente": bool(sc and sc["discount"]),
+        "super_cliente_discount": sc["discount"] if sc else 0,
+        "super_cliente_stores": sc["stores"] if sc else [],
         "preferred_store_id": c.preferred_store_id,
         "push_offers_opt_in": c.push_offers_opt_in,
         "email_marketing_opt_in": c.email_marketing_opt_in,
