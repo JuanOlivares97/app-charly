@@ -1,0 +1,49 @@
+# Despliegue en Coolify (build pack "Docker Compose", base directory /backend).
+# Las variables ${...} aparecen en la pestaña Environment Variables de Coolify.
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      APP_ENV: prod
+      DATABASE_URL: postgresql+psycopg://charly:${POSTGRES_PASSWORD}@db:5432/charly_app
+      JWT_SECRET: ${JWT_SECRET}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+      ADMIN_API_KEY: ${ADMIN_API_KEY}
+      ODOO_URL: ${ODOO_URL:-}
+      ODOO_DB: ${ODOO_DB:-}
+      ODOO_USER: ${ODOO_USER:-app-movil}
+      ODOO_API_KEY: ${ODOO_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      PUSH_DRY_RUN: ${PUSH_DRY_RUN:-false}
+      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
+      MEDIA_DIR: /app/media
+    volumes:
+      - media:/app/media
+    expose:
+      - "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: charly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: charly_app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U charly -d charly_app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  media:
+  pgdata:

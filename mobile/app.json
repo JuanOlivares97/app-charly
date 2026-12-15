@@ -19,10 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "cl.supercharly.app",
-      "permissions": [
-        "android.permission.CAMERA"
-      ]
+      "package": "cl.supercharly.app"
     },
     "web": {
       "output": "single",
@@ -46,23 +43,7 @@
           "color": "#0E1C97"
         }
       ],
-      "expo-font",
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Super Charly usa la cámara para leer el código de barras de los productos y mostrarte su precio.",
-          "microphonePermission": false,
-          "recordAudioAndroid": false
-        }
-      ],
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "usesCleartextTraffic": true
-          }
-        }
-      ]
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -75,9 +56,9 @@
         }
       },
       "eas": {
-        "projectId": "bbb0883c-4b65-4ea5-bbce-76e28787f5e4"
+        "projectId": "146ec631-1641-45a5-9202-d7458d608d5a"
       }
     },
-    "owner": "zlowed"
+    "owner": "supercharly-team"
   }
 }
