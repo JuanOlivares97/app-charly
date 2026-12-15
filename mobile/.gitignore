@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Configuración de Firebase (no se versiona)
+google-services.json
+GoogleService-Info.plist
