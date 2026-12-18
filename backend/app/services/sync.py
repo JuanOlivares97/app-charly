@@ -25,6 +25,7 @@ from app.services.catalog_rules import (
     offer_labels,
     plain,
 )
+from app.services.image_bg import remove_flat_background
 from app.services.push import PushService
 
 log = logging.getLogger("sync")
@@ -49,16 +50,70 @@ def seed_categories(db: Session) -> None:
     db.commit()
 
 
-def _save_image(product_id: int, b64: str | None, folder: str = "products") -> str | None:
-    if not b64:
-        return None
-    raw = base64.b64decode(b64)
+# Sube al cambiar cómo se procesan las fotos de productos: cambia el nombre del
+# archivo (y su URL), así la app no sigue mostrando la versión vieja de su caché.
+IMAGE_VERSION = 2
+_CLEAN_FOLDERS = ("products", "offers")
+
+
+def _store_image(key, raw: bytes, folder: str, remove_bg: bool) -> str:
+    if remove_bg:
+        raw = remove_flat_background(raw) or raw
     ext = "png" if raw[:4] == b"\x89PNG" else "webp" if raw[8:12] == b"WEBP" else "svg" if raw.lstrip()[:1] == b"<" else "jpg"
     directory = get_settings().media_dir / folder
     directory.mkdir(parents=True, exist_ok=True)
-    name = f"{product_id}.{ext}"
+    name = f"{key}-v{IMAGE_VERSION}.{ext}" if remove_bg else f"{key}.{ext}"
     (directory / name).write_bytes(raw)
     return f"{folder}/{name}"
+
+
+def _save_image(key, b64: str | None, folder: str = "products", remove_bg: bool | None = None) -> str | None:
+    """Guarda la foto que entrega Odoo. Las de productos y ofertas quedan sin fondo (services/image_bg)."""
+    if not b64:
+        return None
+    if remove_bg is None:
+        remove_bg = folder in _CLEAN_FOLDERS
+    return _store_image(key, base64.b64decode(b64), folder, remove_bg)
+
+
+def upgrade_images(db: Session) -> int:
+    """Vuelve a procesar las fotos ya guardadas cuando cambia IMAGE_VERSION (una sola vez).
+
+    Trabaja con los archivos que ya están en el backend, sin pedirle nada a Odoo. Si falta
+    un archivo, deja la foto vacía y la próxima sincronización la vuelve a bajar.
+    """
+    if get_state(db, "images_version") == str(IMAGE_VERSION):
+        return 0
+    media = get_settings().media_dir
+    rows = [
+        *db.scalars(select(Product).where(Product.image_path.is_not(None))),
+        *db.scalars(select(Offer).where(Offer.image_path.is_not(None))),
+    ]
+    moved: dict[str, str | None] = {}  # una oferta puede usar la misma foto que su producto
+    for row in rows:
+        old = row.image_path
+        if old not in moved:
+            folder, _, name = old.partition("/")
+            path = media / old
+            if folder not in _CLEAN_FOLDERS or f"-v{IMAGE_VERSION}." in name:
+                moved[old] = old
+            elif not path.is_file():
+                moved[old] = None
+            else:
+                try:
+                    moved[old] = _store_image(name.rsplit(".", 1)[0].split("-v")[0], path.read_bytes(), folder, True)
+                except Exception:
+                    log.exception("No se pudo procesar la foto %s", old)
+                    moved[old] = old
+        row.image_path = moved[old]
+    set_state(db, "images_version", str(IMAGE_VERSION))
+    db.commit()
+    for old, new in moved.items():
+        if new != old:
+            (media / old).unlink(missing_ok=True)
+    changed = sum(1 for old, new in moved.items() if new != old)
+    log.info("Fotos: %s procesadas sin fondo (versión %s)", changed, IMAGE_VERSION)
+    return changed
 
 
 def sync_stores(db: Session, odoo: OdooClient) -> int:

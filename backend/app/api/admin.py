@@ -28,6 +28,7 @@ router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(requir
 def run_sync(images: bool = True, db: Session = Depends(get_db)):
     odoo = get_odoo()
     return {
+        "images_upgraded": sync.upgrade_images(db),
         "stores": sync.sync_stores(db, odoo),
         "products": sync.sync_catalog(db, odoo, with_images=images),
         "offers": sync.sync_offers(db, odoo),

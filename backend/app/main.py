@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import mimetypes
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -36,6 +37,8 @@ def _with_db(job):
 
 
 def _sync_all(db, odoo):
+    if sync.upgrade_images(db):
+        price_check.clear_cache()  # guardaba las rutas de las fotos anteriores
     sync.sync_stores(db, odoo)
     sync.sync_catalog(db, odoo)
     sync.sync_offers(db, odoo)
@@ -64,6 +67,7 @@ if settings.app_env == "dev":
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 settings.media_dir.mkdir(parents=True, exist_ok=True)
+mimetypes.add_type("image/webp", ".webp")  # la imagen python:3.12-slim no lo trae
 app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
 
 for module in (health, auth, me, wallet, purchases, banners, price_check, catalog, engagement, admin):

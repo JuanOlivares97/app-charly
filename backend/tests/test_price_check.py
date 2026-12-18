@@ -39,7 +39,7 @@ def test_found_with_offer_and_cache(client, fake_odoo):
     assert sup["price"] == 1990 and sup["regular_price"] == 2290 and sup["has_offer"] and sup["discount_pct"] == 13
     assert sup["promotions"][0]["offer_id"] is None  # no está en la pestaña Ofertas
     assert body["stores"][1]["has_offer"] is False and body["stores"][1]["offer_name"] is None
-    assert body["product"]["image_url"].endswith("/media/products/10.png") and body["product"]["warning"] is None
+    assert "/media/products/10-v2." in body["product"]["image_url"] and body["product"]["warning"] is None
     assert r.headers["cache-control"] == "private, max-age=60"
     # Otra forma del mismo código y otro cliente: sin volver a preguntar a Odoo
     client.get("/price-check?code=012345678905&type=upc_a", headers=auth(token))
