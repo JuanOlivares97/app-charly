@@ -4,9 +4,13 @@ Odoo comparte el servidor, así que: páginas chicas, detalle solo al abrir una
 compra, la lista en caché un minuto y el detalle guardado en Postgres.
 """
 
+import base64
+import io
+import re
 import threading
 import time
 from datetime import timedelta
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import select
@@ -16,7 +20,7 @@ from app.api.deps import odoo_call
 from app.api.wallet import _partner
 from app.core.db import get_db, utcnow
 from app.core.security import current_customer
-from app.models import Customer, PurchaseDetailCache
+from app.models import Customer, PurchaseDetailCache, PurchaseDocumentCache
 
 router = APIRouter(tags=["compras"])
 
@@ -100,3 +104,101 @@ def purchase_detail(
         db.commit()
     response.headers["Cache-Control"] = "private, max-age=86400"
     return data
+
+
+# ---------------------------------------------------------------- boleta en PDF
+# Odoo arma el PDF con el formato de la boleta (el mismo de la oficina y de la
+# consulta pública). Se pide una sola vez por compra y se guarda: una boleta
+# emitida no cambia. La imagen PNG es para verla dentro de la app sin visor de PDF.
+
+PNG_WIDTH = 900  # px; la boleta es de rollo de 80 mm
+
+
+def _render_png(pdf: bytes) -> bytes:
+    """Todas las páginas del PDF, una bajo la otra, en un solo PNG."""
+    import pypdfium2 as pdfium
+    from PIL import Image
+
+    doc = pdfium.PdfDocument(pdf)
+    try:
+        pages = []
+        for page in doc:
+            scale = PNG_WIDTH / page.get_width()
+            pages.append(page.render(scale=scale).to_pil().convert("RGB"))
+            page.close()
+    finally:
+        doc.close()
+    if not pages:
+        raise ValueError("PDF sin páginas")
+    out = Image.new("RGB", (max(p.width for p in pages), sum(p.height for p in pages)), "white")
+    y = 0
+    for p in pages:
+        out.paste(p, (0, y))
+        y += p.height
+    buf = io.BytesIO()
+    # Una boleta tiene pocos colores (negro, gris y el rojo del SII): con 16 pesa ~4 veces menos
+    out.quantize(colors=16, dither=Image.Dither.NONE).save(buf, "PNG", optimize=True)
+    return buf.getvalue()
+
+
+def _document(order_id: int, customer: Customer, db: Session) -> PurchaseDocumentCache:
+    partner_id = _partner(customer)
+    row = db.scalar(
+        select(PurchaseDocumentCache).where(
+            PurchaseDocumentCache.customer_id == customer.id, PurchaseDocumentCache.order_id == order_id
+        )
+    )
+    if row:
+        return row
+    try:
+        data = odoo_call("purchase_pdf", partner_id, order_id)
+    except HTTPException as exc:
+        if exc.status_code == 400:  # no existe, no es suya, es antigua o no tiene boleta
+            raise HTTPException(404, exc.detail)
+        raise
+    pdf = base64.b64decode(data["pdf"])
+    row = PurchaseDocumentCache(
+        customer_id=customer.id, order_id=order_id, filename=data["filename"][:120], pdf=pdf
+    )
+    db.add(row)
+    db.commit()
+    return row
+
+
+def _disposition(kind: str, filename: str) -> str:
+    ascii_name = re.sub(r"[^A-Za-z0-9._-]+", "_", filename) or "boleta.pdf"
+    return f"{kind}; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}"
+
+
+@router.get("/purchases/{order_id}/boleta.pdf")
+def purchase_pdf(
+    order_id: int,
+    download: bool = False,
+    customer: Customer = Depends(current_customer),
+    db: Session = Depends(get_db),
+):
+    row = _document(order_id, customer, db)
+    return Response(
+        row.pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": _disposition("attachment" if download else "inline", row.filename),
+            "Cache-Control": "private, max-age=86400",
+        },
+    )
+
+
+@router.get("/purchases/{order_id}/boleta.png")
+def purchase_png(
+    order_id: int,
+    customer: Customer = Depends(current_customer),
+    db: Session = Depends(get_db),
+):
+    row = _document(order_id, customer, db)
+    if row.png is None:
+        try:
+            row.png = _render_png(row.pdf)
+        except Exception:
+            raise HTTPException(502, "No pudimos mostrar la boleta. Descárgala en PDF.")
+        db.commit()
+    return Response(row.png, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})

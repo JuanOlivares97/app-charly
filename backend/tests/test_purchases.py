@@ -43,3 +43,29 @@ def test_detail_cached_in_db_and_private(client, fake_odoo):
 def test_requires_login(client):
     assert client.get("/purchases").status_code == 401
     assert client.get("/purchases/1").status_code == 401
+
+
+def test_boleta_pdf_and_png_cached(client, fake_odoo):
+    token = login(client, fake_odoo)
+    r = client.get("/purchases/5/boleta.pdf", headers=auth(token))
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+    assert r.content.startswith(b"%PDF") and r.headers["content-disposition"].startswith("inline")
+    assert "Boleta%20Electr%C3%B3nica%201005.pdf" in r.headers["content-disposition"]
+    d = client.get("/purchases/5/boleta.pdf?download=1", headers=auth(token))
+    assert d.headers["content-disposition"].startswith("attachment")
+    png = client.get("/purchases/5/boleta.png", headers=auth(token))
+    assert png.status_code == 200 and png.content.startswith(b"\x89PNG")
+    import io
+
+    from PIL import Image
+    assert Image.open(io.BytesIO(png.content)).width == 900
+    client.get("/purchases/5/boleta.png", headers=auth(token))
+    assert fake_odoo.calls.count("purchase_pdf") == 1
+
+
+def test_boleta_not_found_or_missing(client, fake_odoo):
+    token = login(client, fake_odoo)
+    assert client.get("/purchases/7/boleta.pdf", headers=auth(token)).status_code == 404  # de otro cliente
+    r = client.get("/purchases/3/boleta.pdf", headers=auth(token))
+    assert r.status_code == 404 and "no tiene boleta" in r.json()["detail"]
+    assert client.get("/purchases/5/boleta.pdf").status_code == 401

@@ -1,7 +1,10 @@
+import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Card, ErrorBox, Header, Loading, Screen, T } from '@/components/ui';
+import { Button, Card, ErrorBox, Header, Loading, Screen, T } from '@/components/ui';
+import { shareBoletaPdf, useBoletaImage } from '@/lib/boleta';
 import { clp, dateTime, qty, signedClp } from '@/lib/format';
 import { usePurchase } from '@/lib/purchases';
 import { colors, fonts, radius } from '@/lib/theme';
@@ -14,6 +17,26 @@ export default function PurchaseScreen() {
   const partial = q.isPlaceholderData || !p;
   const products = p?.lines.filter((l) => !l.is_reward) ?? [];
   const rewards = p?.lines.filter((l) => l.is_reward) ?? [];
+  // Con boleta electrónica se muestra la boleta tal cual (formato SII); el detalle queda en la otra pestaña.
+  const doc = !partial && p.document?.has_pdf ? p.document : null;
+  const [tab, setTab] = useState<'boleta' | 'detalle'>('boleta');
+  const showBoleta = Boolean(doc) && tab === 'boleta';
+  const img = useBoletaImage(Number(id), showBoleta);
+  const [sharing, setSharing] = useState(false);
+
+  async function share() {
+    if (!doc) return;
+    setSharing(true);
+    try {
+      await shareBoletaPdf(Number(id), `${doc.type} ${doc.folio}.pdf`);
+    } catch (e: any) {
+      const msg = e?.message ?? 'No pudimos descargar la boleta.';
+      if (Platform.OS === 'web') window.alert(msg);
+      else Alert.alert('Boleta', msg);
+    } finally {
+      setSharing(false);
+    }
+  }
 
   return (
     <Screen
@@ -45,6 +68,43 @@ export default function PurchaseScreen() {
         </View>
       ) : null}
 
+      {doc ? (
+        <View style={s.tabs} accessibilityRole="tablist">
+          {(['boleta', 'detalle'] as const).map((t) => (
+            <Pressable
+              key={t}
+              onPress={() => setTab(t)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === t }}
+              style={[s.tab, tab === t && s.tabOn]}>
+              <Text style={[s.tabText, tab === t && s.tabTextOn]}>{t === 'boleta' ? doc.type : 'Detalle'}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
+      {showBoleta && doc ? (
+        <>
+          <View style={s.paper}>
+            {img.data ? (
+              <Image
+                source={{ uri: img.data.uri }}
+                style={{ width: '100%', aspectRatio: img.data.ratio }}
+                contentFit="contain"
+                accessibilityLabel={`${doc.type} N° ${doc.folio}`}
+              />
+            ) : img.isError ? (
+              <ErrorBox message={img.error.message} onRetry={() => img.refetch()} />
+            ) : (
+              <View style={{ paddingVertical: 60 }}><Loading /></View>
+            )}
+          </View>
+          <Button title="Descargar o compartir PDF" icon="download" onPress={share} loading={sharing} />
+          <T style={s.ref}>{doc.type} N° {doc.folio}. Puedes verificarla en www.sii.cl</T>
+        </>
+      ) : null}
+
+      {showBoleta ? null : (
       <Card>
         <Text style={s.title}>Productos</Text>
         {partial && !q.isError ? <Loading /> : null}
@@ -74,7 +134,9 @@ export default function PurchaseScreen() {
         ) : null}
       </Card>
 
-      {p && !partial && p.payments.length > 0 ? (
+)}
+
+      {!showBoleta && p && !partial && p.payments.length > 0 ? (
         <Card>
           <Text style={s.title}>Cómo pagaste</Text>
           {p.payments.map((pay, i) => (
@@ -92,7 +154,8 @@ export default function PurchaseScreen() {
         </Card>
       ) : null}
 
-      {p ? <T style={s.ref}>{p.reference}</T> : null}
+      {!partial && p.document === null ? <T style={s.ref}>Esta compra no tiene boleta electrónica.</T> : null}
+      {p && !showBoleta ? <T style={s.ref}>{p.reference}</T> : null}
     </Screen>
   );
 }
@@ -114,4 +177,14 @@ const s = StyleSheet.create({
   totalLabel: { fontFamily: fonts.heavy, fontSize: 17, color: colors.text, flex: 1 },
   totalValue: { fontFamily: fonts.heavy, fontSize: 19, color: colors.text },
   ref: { fontSize: 12.5, color: colors.textMuted, textAlign: 'center' },
+  tabs: { flexDirection: 'row', backgroundColor: colors.placeholder, borderRadius: radius.pill, padding: 4 },
+  tab: { flex: 1, paddingVertical: 9, borderRadius: radius.pill, alignItems: 'center' },
+  tabOn: { backgroundColor: colors.white },
+  tabText: { fontFamily: fonts.heavy, fontSize: 14, color: colors.textMuted },
+  tabTextOn: { color: colors.primary },
+  paper: {
+    backgroundColor: colors.white, borderRadius: radius.sm, paddingVertical: 14, paddingHorizontal: 10,
+    borderWidth: 1, borderColor: colors.border, minHeight: 200,
+    shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2,
+  },
 });

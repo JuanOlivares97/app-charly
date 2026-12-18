@@ -72,6 +72,20 @@ class FakeOdoo:
             return {"id": oid, "total": 2180, "points": 2, "points_used": 0, "is_refund": False,
                     "lines": [{"name": "Leche", "qty": 2, "unit_price": 1090, "discount": 0, "total": 2180, "is_reward": False}],
                     "payments": [{"method": "Efectivo", "amount": 3000}], "change": 820}
+        if method == "purchase_pdf":
+            partner, oid = args
+            if self.orders.get(oid) != partner:
+                raise odoo_client.OdooError("Compra no encontrada.")
+            if oid == 3:
+                raise odoo_client.OdooError("Esta compra no tiene boleta electrónica.")
+            import base64
+            import io
+
+            from PIL import Image
+            buf = io.BytesIO()
+            Image.new("RGB", (227, 600), "white").save(buf, "PDF")
+            return {"filename": f"Boleta Electrónica {1000 + oid}.pdf", "pdf": base64.b64encode(buf.getvalue()).decode(),
+                    "document": {"type": "Boleta Electrónica", "sii_code": 39, "folio": 1000 + oid, "has_pdf": True}}
         if method == "register":
             vals = args[0]
             pid = 100 + len(self.partners)

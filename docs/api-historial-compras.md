@@ -114,3 +114,20 @@ export type PurchaseDetail = Omit<Purchase, 'items_count'> & {
   points_used: number; lines: PurchaseLine[]; payments: { method: string; amount: number }[]; change: number;
 };
 ```
+
+## Boleta en PDF
+
+La boleta que ve el cliente es la misma representación impresa de la oficina y de
+`/consulta-boleta` (`supercharly_reports.report_boleta_pdf`, formato SII de rollo):
+recuadro rojo con RUT, tipo de documento y folio, unidad del SII, emisor (razón social,
+giro, casa matriz y sucursal), detalle, IVA incluido, total y timbre electrónico PDF417
+con la resolución. Si la venta se facturó, el folio y el timbre salen de la factura.
+
+- `GET /purchases/{id}` trae `document`: `{type, sii_code, folio, has_pdf}` o `null`
+  (ticket interno o venta sin timbrar: no hay boleta que mostrar).
+- `GET /purchases/{id}/boleta.pdf` — PDF (`?download=1` lo baja como adjunto).
+- `GET /purchases/{id}/boleta.png` — el mismo PDF como imagen (900 px de ancho, 16
+  colores, ~120 KB) para verla en la app sin visor de PDF.
+- 404 si la compra no es del cliente, es más antigua que la ventana o no tiene boleta.
+- Odoo arma el PDF una sola vez por compra (`sc.app.api.purchase_pdf`); el backend lo
+  guarda en `purchase_document_cache` porque una boleta emitida no cambia.

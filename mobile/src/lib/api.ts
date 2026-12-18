@@ -76,16 +76,12 @@ function errorMessage(body: any, status: number): string {
   return 'Algo salió mal';
 }
 
-export async function api<T = any>(path: string, options: { method?: string; body?: unknown; auth?: boolean } = {}): Promise<T> {
-  const { method = 'GET', body, auth = true } = options;
+/** fetch con el token del cliente: si venció lo renueva una vez y reintenta. Lanza ApiError sin conexión. */
+export async function authedFetch(path: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}, auth = true): Promise<Response> {
   const doFetch = () =>
     fetch(`${API_URL}${path}`, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      ...init,
+      headers: { ...init.headers, ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
     });
   let res: Response;
   try {
@@ -104,6 +100,30 @@ export async function api<T = any>(path: string, options: { method?: string; bod
     if (e instanceof ApiError) throw e;
     throw new ApiError(0, 'Sin conexión. Revisa tu internet e intenta de nuevo.');
   }
+  return res;
+}
+
+/** Archivo binario (PDF, imagen) del backend; lanza ApiError con el mensaje del backend si falla. */
+export async function apiBytes(path: string): Promise<ArrayBuffer> {
+  const res = await authedFetch(path);
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new ApiError(res.status, errorMessage(data, res.status));
+  }
+  try {
+    return await res.arrayBuffer();
+  } catch {
+    throw new ApiError(0, 'Sin conexión. Revisa tu internet e intenta de nuevo.');
+  }
+}
+
+export async function api<T = any>(path: string, options: { method?: string; body?: unknown; auth?: boolean } = {}): Promise<T> {
+  const { method = 'GET', body, auth = true } = options;
+  const res = await authedFetch(
+    path,
+    { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) },
+    auth,
+  );
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, errorMessage(data, res.status), data?.detail?.code);
@@ -160,6 +180,9 @@ export type Purchase = {
 };
 export type PurchasePage = { items: Purchase[]; next_cursor: string | null; months: number };
 export type PurchaseLine = { name: string; qty: number; unit_price: number; discount: number; total: number; is_reward: boolean };
+/** Documento tributario de la compra (boleta, factura o nota de crédito de caja); null si no tiene. */
+export type PurchaseDocument = { type: string; sii_code: number | null; folio: number; has_pdf: boolean };
 export type PurchaseDetail = Omit<Purchase, 'items_count'> & {
   points_used: number; lines: PurchaseLine[]; payments: { method: string; amount: number }[]; change: number;
+  document?: PurchaseDocument | null;
 };

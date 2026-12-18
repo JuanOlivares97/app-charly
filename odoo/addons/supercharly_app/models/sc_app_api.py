@@ -6,6 +6,7 @@ permisos sobre contactos, productos ni tarjetas.
 """
 
 import re
+import base64
 from datetime import date
 
 from odoo import _, api, fields, models
@@ -352,7 +353,50 @@ class ScAppApi(models.AbstractModel):
             for p in payments
         ]
         result["change"] = abs(order["amount_return"] or 0)
+        result["document"] = self._purchase_document(Order.browse(order["id"]))
         return result
+
+    # ------------------------------------------------------------------ boleta en PDF
+    # La representación impresa es la misma de la oficina y de /consulta-boleta
+    # (supercharly_reports.report_boleta_pdf): recuadro con RUT, tipo y folio, unidad
+    # del SII, emisor con casa matriz y sucursal, detalle, IVA, total y timbre PDF417.
+    BOLETA_REPORT = "supercharly_reports.action_report_boleta_pdf"
+
+    def _purchase_document(self, order):
+        """Documento tributario de la venta, o None si no tiene (ticket interno, sin timbrar)."""
+        if "sii_document_number" not in order._fields:
+            return None
+        move = order.account_move
+        dte = move if move and move.sii_document_number else order
+        if not dte.sii_document_number or not dte.sii_barcode_img:
+            return None
+        doc_class = dte.document_class_id or order.document_class_id
+        return {
+            "type": doc_class.name or "Boleta Electrónica",
+            "sii_code": doc_class.sii_code or None,
+            "folio": int(dte.sii_document_number),
+            "has_pdf": bool(self.env.ref(self.BOLETA_REPORT, raise_if_not_found=False)),
+        }
+
+    @api.model
+    def purchase_pdf(self, partner_id, order_id):
+        """PDF de la boleta (o factura/nota de crédito de caja) de una compra del cliente, en base64."""
+        self._check()
+        partner = self._partner(partner_id)
+        domain, _months = self._purchase_domain(partner)
+        order = self.env["pos.order"].sudo().search(domain + [("id", "=", int(order_id))], limit=1)
+        if not order:
+            raise UserError(_("Compra no encontrada."))
+        doc = self._purchase_document(order)
+        if not doc:
+            raise UserError(_("Esta compra no tiene boleta electrónica."))
+        if not doc["has_pdf"]:
+            raise UserError(_("La boleta en PDF no está disponible por ahora."))
+        pdf, _type = self.env["ir.actions.report"].sudo().with_context(lang="es_CL")._render_qweb_pdf(
+            self.BOLETA_REPORT, order.ids
+        )
+        name = "%s %s.pdf" % (doc["type"], doc["folio"])
+        return {"filename": name, "document": doc, "pdf": base64.b64encode(pdf).decode()}
 
     # ------------------------------------------------------------------ cupones
     @api.model
