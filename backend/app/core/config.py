@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
-    mail_from: str = "Súper Charly <no-responder@supercharly.cl>"
+    mail_from: str = "Súper Charly <no-reply@supercharly.cl>"
 
     # Expo Push: el access token es opcional (solo si se activa "enhanced security" en Expo)
     expo_push_url: str = "https://exp.host/--/api/v2/push/send"

@@ -12,7 +12,7 @@
 | 12-dic-2026 | Contactos | Compartidos entre Super Charly SpA y Charly Industries |
 | 12-dic-2026 | Backend | FastAPI en el VPS de Odoo, base Postgres separada |
 | 12-dic-2026 | App | Expo (React Native + TypeScript) |
-| 12-dic-2026 | Correos | SMTP de Google Workspace (no-responder@supercharly.cl) |
+| 12-dic-2026 | Correos | SMTP de Google Workspace (no-reply@supercharly.cl) |
 | 12-dic-2026 | Cuenta de tiendas | A nombre de Sociedad Comercial Super Charly SpA, como organización |
 | 12-dic-2026 | Push | Entra en la v1 |
 | 12-dic-2026 | Campañas de marketing | Después de la v1, pero el diseño de datos las considera desde ya |
