@@ -76,3 +76,57 @@ def test_super_cliente_discount_comes_from_odoo(client, fake_odoo):
     me = client.get("/me", headers=auth(token)).json()
     assert me["super_cliente"] is False and me["super_cliente_discount"] == 0
     sc.clear_cache()
+
+
+def test_minimum_age(client):
+    from datetime import date
+
+    today = date.today()
+    too_young = date(today.year - 13, 1, 1).isoformat()
+    r = register(client, birthdate=too_young)
+    assert r.status_code == 422 and "14 años" in r.text
+    ok = date(today.year - 15, 1, 1).isoformat()
+    r = register(client, birthdate=ok)
+    assert r.status_code == 201, r.text
+    assert client.get("/me", headers=auth(r.json()["access_token"])).json()["is_adult"] is False
+
+
+def test_delete_account_erases_personal_data(client, fake_odoo):
+    from sqlalchemy import func, select
+
+    from app.core.db import get_db
+    from app.main import app
+    from app.models import (
+        Customer,
+        Device,
+        Event,
+        Notification,
+        PurchaseDetailCache,
+        PurchaseDocumentCache,
+        RefreshToken,
+    )
+
+    r = register(client)
+    token = r.json()["access_token"]
+    h = auth(token)
+    assert client.post("/devices", json={"expo_token": "ExponentPushToken[abc]", "platform": "android"}, headers=h).status_code < 300
+    order_id = client.get("/purchases", headers=h).json()["items"][0]["id"]
+    assert client.get(f"/purchases/{order_id}", headers=h).status_code == 200
+    assert client.get(f"/purchases/{order_id}/boleta.pdf", headers=h).status_code == 200
+
+    assert client.delete("/me", headers=h).status_code == 204
+    assert fake_odoo.unregistered == [100]
+    assert client.get("/me", headers=h).status_code == 401
+    assert client.post("/auth/login", json={"email": "camila@correo.cl", "password": "clave1234"}).status_code == 401
+
+    db = next(app.dependency_overrides[get_db]())
+    c = db.scalar(select(Customer))
+    assert not c.is_active and c.odoo_partner_id is None and c.name == "Cuenta eliminada"
+    assert c.phone is None and c.birthdate.year == 1900 and "camila" not in c.email
+    for model in (RefreshToken, Device, Notification, PurchaseDetailCache, PurchaseDocumentCache):
+        assert db.scalar(select(func.count()).select_from(model).where(model.customer_id == c.id)) == 0, model
+    assert db.scalar(select(func.count()).select_from(Event).where(Event.customer_id == c.id)) == 0
+
+    # Puede volver a registrarse con el mismo RUT y correo: Odoo lo enlaza al mismo contacto
+    r = register(client)
+    assert r.status_code == 201, r.text

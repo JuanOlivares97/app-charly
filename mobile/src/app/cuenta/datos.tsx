@@ -30,10 +30,19 @@ export default function MyDataScreen() {
 
   async function deleteAccount() {
     const doIt = async () => {
-      await api('/me', { method: 'DELETE' });
+      try {
+        await api('/me', { method: 'DELETE' });
+      } catch (e: any) {
+        const msg = e?.message ?? 'No pudimos eliminar tu cuenta. Intenta de nuevo.';
+        if (Platform.OS === 'web') window.alert(msg);
+        else Alert.alert('Eliminar mi cuenta', msg);
+        return;
+      }
       await logout();
     };
-    const text = 'Dejarás de ser Super Cliente y tu QR dejará de funcionar. Tu saldo queda en la tienda.';
+    const text =
+      'Perderás tu saldo de Charly Points y el descuento Super Cliente, y tu QR dejará de funcionar. ' +
+      'Borraremos tus datos de la app; las boletas de tus compras se guardan porque la ley lo exige.';
     if (Platform.OS === 'web') {
       if (globalThis.confirm?.(text)) await doIt();
       return;

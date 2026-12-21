@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     price_check_per_minute: int = 30  # consultas por cliente
     super_cliente_cache_seconds: int = 300  # cada cuánto se lee el % Super Cliente en Odoo
 
+    # Política de privacidad (supercharly.cl/politica-de-privacidad): versión aceptada al
+    # registrarse y edad mínima para crear una cuenta.
+    terms_version: str = "3.0"
+    min_age_years: int = 14
+
     login_max_attempts: int = 5
     login_window_minutes: int = 15
 

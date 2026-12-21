@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Field, T, logoColor } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { formatRut, maskBirthdate, parseBirthdate, validRut } from '@/lib/format';
+import { MIN_AGE, PRIVACY_URL, TERMS_URL, ageFrom, openLegal } from '@/lib/legal';
 import { colors, fonts } from '@/lib/theme';
 
 function Check({ value, onChange, children }: { value: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
@@ -37,12 +38,13 @@ export default function RegisterScreen() {
     if (f.name.trim().split(' ').length < 2) e.name = 'Escribe tu nombre y apellido';
     const birthdate = parseBirthdate(f.birth);
     if (!birthdate) e.birth = 'Usa el formato dd/mm/aaaa';
+    else if (ageFrom(birthdate) < MIN_AGE) e.birth = `Debes tener al menos ${MIN_AGE} años para crear una cuenta`;
     if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) e.email = 'Correo inválido';
     if (f.password.length < 8) e.password = 'Mínimo 8 caracteres';
     setErrors(e);
     setError(null);
     if (Object.keys(e).length) return;
-    if (!terms) return setError('Debes aceptar los términos y el uso de tus datos');
+    if (!terms) return setError('Debes aceptar los términos y la política de privacidad');
     setLoading(true);
     try {
       await register({
@@ -68,14 +70,19 @@ export default function RegisterScreen() {
           autoComplete="name" error={errors.name} />
         <Field label="Fecha de nacimiento" placeholder="dd/mm/aaaa" value={f.birth} keyboardType="number-pad"
           onChangeText={(v) => set('birth')(maskBirthdate(v))} error={errors.birth}
-          hint="Obligatoria. Los menores de 18 no ven ofertas de alcohol." />
+          hint={`Obligatoria. Debes tener al menos ${MIN_AGE} años; los menores de 18 no ven alcohol.`} />
         <Field label="Teléfono" placeholder="+56 9 1234 5678" value={f.phone} onChangeText={set('phone')}
           keyboardType="phone-pad" autoComplete="tel" />
         <Field label="Correo" placeholder="camila@correo.cl" value={f.email} onChangeText={set('email')}
           keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={errors.email} />
         <Field label="Contraseña" placeholder="Mínimo 8 caracteres" value={f.password} onChangeText={set('password')}
           secureTextEntry autoComplete="new-password" error={errors.password} />
-        <Check value={terms} onChange={setTerms}>Acepto los términos y el uso de mis datos para el programa de beneficios.</Check>
+        <Check value={terms} onChange={setTerms}>
+          Acepto los{' '}
+          <Text style={s.link} onPress={() => openLegal(TERMS_URL)}>términos y condiciones</Text>
+          {' '}y la{' '}
+          <Text style={s.link} onPress={() => openLegal(PRIVACY_URL)}>política de privacidad</Text>.
+        </Check>
         <Check value={pushOffers} onChange={setPushOffers}>Quiero recibir notificaciones de ofertas (opcional).</Check>
         <Check value={emailMkt} onChange={setEmailMkt}>Quiero recibir ofertas por correo (opcional).</Check>
         {error ? <T style={s.error}>{error}</T> : null}

@@ -21,7 +21,7 @@ Lo que la app de fidelización necesita dentro de Odoo:
   de barras, con la lógica del consultor de la sala (supercharly_price_checker).
 - API (modelo sc.app.api) para el backend FastAPI, con el usuario técnico.
 """,
-    "version": "16.0.1.3.1",
+    "version": "16.0.1.3.2",
     "license": "LGPL-3",
     "author": "Super Charly",
     "category": "Sales/Point of Sale",

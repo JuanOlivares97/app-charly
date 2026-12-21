@@ -52,6 +52,13 @@ def clear_list_cache() -> None:
         _list_cache.clear()
 
 
+def forget_customer(customer_id: int) -> None:
+    """Saca de la memoria las páginas de un cliente que eliminó su cuenta."""
+    with _lock:
+        for key in [k for k in _list_cache if k[0] == customer_id]:
+            _list_cache.pop(key, None)
+
+
 @router.get("/purchases")
 def purchases(
     response: Response,

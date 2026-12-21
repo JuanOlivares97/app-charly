@@ -1,13 +1,26 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import delete, update
 from sqlalchemy.orm import Session
 
+from app.api import purchases
 from app.api.deps import odoo_call
 from app.core.db import get_db, utcnow
 from app.core.rut import format_rut
 from app.core.security import current_customer
-from app.models import Customer, Device, Event, RefreshToken
+from app.models import (
+    Customer,
+    Device,
+    Event,
+    LoginAttempt,
+    Notification,
+    PasswordReset,
+    PurchaseDetailCache,
+    PurchaseDocumentCache,
+    RefreshToken,
+)
 from app.services.super_cliente import super_cliente
 
 router = APIRouter(tags=["cuenta"])
@@ -88,17 +101,30 @@ def my_qr(customer: Customer = Depends(current_customer)):
 
 @router.delete("/me", status_code=204)
 def delete_me(customer: Customer = Depends(current_customer), db: Session = Depends(get_db)):
-    """Baja de la cuenta: deja de ser Super Cliente, el QR deja de servir y se borran sus datos de la app."""
+    """Baja de la cuenta, como dice la política de privacidad (sección 7).
+
+    Odoo deja de tratarlo como cliente de la app: pierde el Super Cliente, el QR deja de
+    servir y el saldo de Charly Points se pierde. Aquí se borra todo lo personal (sesiones,
+    teléfonos, notificaciones, compras y boletas guardadas) y la cuenta queda anónima: solo
+    se conserva una fila sin datos para que los eventos de estadística no apunten a nadie.
+    La venta y su boleta siguen en Odoo porque la ley obliga a guardarlas.
+    """
     if customer.odoo_partner_id:
         odoo_call("unregister", customer.odoo_partner_id)
-    for token in db.scalars(select(RefreshToken).where(RefreshToken.customer_id == customer.id)):
-        token.revoked_at = utcnow()
-    for device in db.scalars(select(Device).where(Device.customer_id == customer.id)):
-        db.delete(device)
+    for model in (RefreshToken, PasswordReset, Device, Notification, PurchaseDetailCache, PurchaseDocumentCache):
+        db.execute(delete(model).where(model.customer_id == customer.id))
+    db.execute(delete(LoginAttempt).where(LoginAttempt.email == customer.email))
+    db.execute(update(Event).where(Event.customer_id == customer.id).values(customer_id=None))
     customer.is_active = False
+    customer.odoo_partner_id = None  # si vuelve a registrarse con su RUT, Odoo lo enlaza de nuevo
     customer.email = f"baja-{customer.id}@supercharly.invalid"
     customer.rut = f"baja-{customer.id}"[:12]
+    customer.name = "Cuenta eliminada"
+    customer.birthdate = date(1900, 1, 1)
     customer.phone = None
+    customer.password_hash = "!"  # no calza con ninguna clave
     customer.customer_code = None
+    customer.preferred_store_id = None
     customer.push_offers_opt_in = customer.email_marketing_opt_in = False
     db.commit()
+    purchases.forget_customer(customer.id)

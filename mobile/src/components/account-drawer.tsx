@@ -124,7 +124,7 @@ export function AccountDrawerProvider({ children }: { children: ReactNode }) {
                 <Item icon="user" label="Mis datos" onPress={() => go('/cuenta/datos')} />
                 <Item icon="sliders" label="Preferencias de avisos" onPress={() => go('/cuenta/notificaciones')} />
                 <Item icon="map-pin" label="Locales" onPress={() => go('/cuenta/locales')} />
-                <Item icon="file-text" label="Términos y condiciones" onPress={() => go('/cuenta/terminos')} />
+                <Item icon="file-text" label="Términos y privacidad" onPress={() => go('/cuenta/terminos')} />
                 <Item icon="help-circle" label="Ayuda" onPress={() => go('/cuenta/ayuda')} />
                 <Pressable onPress={() => close(() => logout())} style={s.logout} accessibilityRole="button">
                   <Feather name="log-out" size={18} color={colors.danger} />

@@ -49,6 +49,10 @@ class RegisterIn(BaseModel):
     def _birth(cls, v: date) -> date:
         if v >= date.today() or v.year < 1900:
             raise ValueError("Fecha de nacimiento inválida")
+        min_age = get_settings().min_age_years
+        today = date.today()
+        if today.year - v.year - ((today.month, today.day) < (v.month, v.day)) < min_age:
+            raise ValueError(f"Debes tener al menos {min_age} años para crear una cuenta")
         return v
 
 
@@ -108,7 +112,7 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
         odoo_partner_id=odoo["partner_id"], rut=data.rut, name=data.name.strip(), email=email,
         phone=data.phone, birthdate=data.birthdate, password_hash=hash_password(data.password),
         customer_code=odoo["customer_code"], preferred_store_id=data.preferred_store_id,
-        terms_accepted_at=now,
+        terms_accepted_at=now, terms_version=get_settings().terms_version,
         push_offers_opt_in=data.push_offers_opt_in, push_offers_updated_at=now,
         email_marketing_opt_in=data.email_marketing_opt_in, email_marketing_updated_at=now,
         last_login_at=now,

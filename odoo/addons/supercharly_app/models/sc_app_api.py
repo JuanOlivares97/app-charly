@@ -192,10 +192,18 @@ class ScAppApi(models.AbstractModel):
 
     @api.model
     def unregister(self, partner_id):
-        """Baja de la app: deja de ser Super Cliente y el QR deja de servir (el contacto queda)."""
+        """Baja de la app: deja de ser Super Cliente, el QR deja de servir y el saldo se pierde.
+
+        Así lo dice la política de privacidad 3.0 (sección 7). El contacto queda, con su
+        RUT y nombre, porque sus ventas y boletas se guardan por ley; se borra la fecha de
+        nacimiento, que solo pedía la app.
+        """
         self._check()
         partner = self._partner(partner_id)
-        partner.write({"x_app_registered": False, "x_app_customer_code": False})
+        card = self.env["loyalty.card"]._sc_wallet_card(partner, create=False)
+        if card and card.points > 0:
+            card._sc_add_points(-card.points, "adjust", name=_("Saldo perdido al eliminar la cuenta de la app"))
+        partner.write({"x_app_registered": False, "x_app_customer_code": False, "x_birthdate": False})
         for company in self.env["res.company"].sudo().search([]):
             partner.with_company(company).write({"barcode": False})
         return True

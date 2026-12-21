@@ -9,7 +9,7 @@ Orden: primero lo que puede botar el proyecto (la billetera en Odoo), después e
 | 2 | Módulo Odoo `supercharly_app` | 28 dic – 10 ene | Contactos compartidos y sin duplicados por RUT, código QR, vencimiento a 6 meses, respaldo para clientes nuevos en caja, regla Super Cliente, usuario técnico |
 | 3a | Backend FastAPI | 4 – 24 ene | Registro, login, saldo, cupones, catálogo y ofertas copiados, tokens push; desplegado con HTTPS en el VPS |
 | 3b | App Expo | 11 ene – 7 feb | Las 9 pantallas del prototipo conectadas, filtro de menores de 18, push funcionando en iOS y Android |
-| 4 | Piloto interno y publicación | 1 – 28 feb | Trabajadores y familia usan la app en ambas cajas; política de privacidad publicada; app aprobada en ambas tiendas |
+| 4 | Piloto interno y publicación | 1 – 28 feb | Trabajadores y familia usan la app en ambas cajas; política de privacidad publicada (hecho: supercharly.cl/politica-de-privacidad); app aprobada en ambas tiendas |
 
 ## Alcance v1
 

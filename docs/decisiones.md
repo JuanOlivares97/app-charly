@@ -30,3 +30,16 @@
 | Devoluciones | Restan los puntos que generó la venta |
 | Puntos extra | El backend y el módulo dejan prevista una regla de multiplicador (por categoría, local o día) para campañas después de la v1 |
 | Tasa y bienvenida | Se mantiene $1 por cada $1.000 (0,1%) más un bono de bienvenida al registrarse (propuesta: $1.000, monto por confirmar); los puntos dobles en campañas dan el empuje |
+
+## Política de privacidad 3.0 (18-dic-2026)
+
+Publicada en https://supercharly.cl/politica-de-privacidad, una sola para los dos locales, los dos sitios y la app.
+La app y el backend la siguen así:
+
+| Tema | Cómo queda |
+|---|---|
+| Edad mínima | 14 años para crear una cuenta (backend `MIN_AGE_YEARS`, app `MIN_AGE`). De 14 a 17 no ven alcohol |
+| Versión aceptada | El registro guarda `terms_version = 3.0` (backend `TERMS_VERSION`) |
+| Eliminar la cuenta | En el momento: Odoo quita el registro en la app, el QR y la fecha de nacimiento, y deja el saldo en cero (movimiento "Ajuste"). El backend borra sesiones, teléfonos, notificaciones, compras y boletas guardadas, y deja la cuenta anónima. El contacto en Odoo, sus ventas y boletas quedan porque la ley obliga a guardarlas |
+| Textos en la app | Cuenta > Términos y privacidad es un resumen con enlaces a la política y a los términos del sitio; el registro enlaza a los dos |
+| Permisos | Solo cámara (escanear), internet, vibración y notificaciones. Sin micrófono, almacenamiento, ventanas superpuestas ni Face ID |
