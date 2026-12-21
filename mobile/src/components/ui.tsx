@@ -9,6 +9,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountAvatar } from '@/components/account-drawer';
+import { OFFER_RATIO } from '@/lib/image-sizes';
 import { colors, fonts, radius } from '@/lib/theme';
 
 export const logoWhite = require('@/assets/brand/supercharly_logo_blanco.png');
@@ -22,10 +23,10 @@ export function T({ style, children, numberOfLines }: { style?: StyleProp<TextSt
   );
 }
 
-/** Encabezado azul del prototipo: logo, círculo de la cuenta, título en cursiva y bajada. */
+/** Encabezado azul: logo (o `lead` en su lugar), círculo de la cuenta, título en cursiva y bajada. */
 export function Header({
-  title, subtitle, back, logo = true, account = !back, children,
-}: { title?: string; subtitle?: string; back?: boolean; logo?: boolean; account?: boolean; children?: ReactNode }) {
+  title, subtitle, back, logo = true, lead, account = !back, children,
+}: { title?: string; subtitle?: string; back?: boolean; logo?: boolean; lead?: ReactNode; account?: boolean; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
@@ -34,6 +35,8 @@ export function Header({
           <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/' as Href))} hitSlop={12} accessibilityLabel="Volver">
             <Feather name="chevron-left" size={28} color={colors.white} />
           </Pressable>
+        ) : lead ? (
+          <View style={styles.headerLead}>{lead}</View>
         ) : logo ? (
           <Image source={logoWhite} style={styles.headerLogo} contentFit="contain" accessibilityLabel="Súper Charly" />
         ) : (
@@ -149,13 +152,26 @@ export function Photo({ uri, style }: { uri: string | null | undefined; style?: 
   );
 }
 
+/** Con `art_url` (imagen 4:5 hecha para la app) la tarjeta es solo la imagen; si no, foto, nombre y precio. */
 export function OfferCard({ offer, onPress, width }: {
-  offer: { name: string; price_label: string; detail_label: string | null; image_url: string | null; is_alcohol: boolean };
+  offer: { name: string; price_label: string; detail_label: string | null; image_url: string | null; art_url?: string | null; is_alcohol: boolean };
   onPress?: () => void; width?: number | `${number}%`;
 }) {
+  if (offer.art_url) {
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={[offer.name, offer.price_label, offer.detail_label, offer.is_alcohol ? 'Solo mayores de 18' : null].filter(Boolean).join('. ')}
+        style={({ pressed }) => [styles.offerArt, width ? { width } : null, pressed && { opacity: 0.85 }]}>
+        <Image source={{ uri: offer.art_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+        {offer.is_alcohol ? <Text style={styles.offerArtAlcohol} numberOfLines={1}>+18 · Beber con moderación</Text> : null}
+      </Pressable>
+    );
+  }
   return (
     <Card style={[styles.offerCard, width ? { width } : null]} onPress={onPress}>
-      <Photo uri={offer.image_url} />
+      <Photo uri={offer.image_url} style={styles.offerPhoto} />
       <T style={styles.offerName} numberOfLines={2}>{offer.name}</T>
       <View style={styles.offerPriceRow}>
         <PriceTag label={offer.price_label} />
@@ -208,6 +224,7 @@ export const styles = StyleSheet.create({
   header: { backgroundColor: colors.primary, paddingHorizontal: 18, paddingBottom: 20 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
   headerLogo: { width: 112, height: 58 },
+  headerLead: { flex: 1, paddingRight: 12 },
   headerTitle: { fontFamily: fonts.title, fontSize: 30, color: colors.white, marginTop: 8 },
   headerSubtitle: { fontFamily: fonts.regular, fontSize: 15, color: 'rgba(255,255,255,0.88)', marginTop: 4 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16 },
@@ -229,11 +246,17 @@ export const styles = StyleSheet.create({
   photo: { aspectRatio: 1.2, backgroundColor: colors.placeholder, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   photoText: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted },
   offerCard: { padding: 10, gap: 8 },
+  offerPhoto: { aspectRatio: 1.6, flexGrow: 1 },
+  offerArt: { aspectRatio: OFFER_RATIO, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.placeholder, alignSelf: 'flex-start' },
+  offerArtAlcohol: {
+    position: 'absolute', left: 0, right: 0, bottom: 0, paddingVertical: 4, textAlign: 'center',
+    fontFamily: fonts.bold, fontSize: 11, color: colors.white, backgroundColor: 'rgba(7,15,82,0.82)',
+  },
   offerName: { fontFamily: fonts.heavy, fontSize: 14.5 },
   offerPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   offerDetail: { fontSize: 12.5, color: colors.textMuted, flexShrink: 1 },
   alcohol: { fontSize: 11, color: colors.textMuted },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 },
   sectionTitle: { fontFamily: fonts.heavy, fontSize: 19, color: colors.text },
   link: { fontFamily: fonts.heavy, fontSize: 14, color: colors.primary, textDecorationLine: 'underline' },
   badge18: { backgroundColor: colors.primaryDark, borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2 },

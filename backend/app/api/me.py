@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, update
 from sqlalchemy.orm import Session
 
-from app.api import purchases
+from app.api import missions, purchases
 from app.api.deps import odoo_call
 from app.core.db import get_db, utcnow
 from app.core.rut import format_rut
@@ -109,8 +109,9 @@ def delete_me(customer: Customer = Depends(current_customer), db: Session = Depe
     se conserva una fila sin datos para que los eventos de estadística no apunten a nadie.
     La venta y su boleta siguen en Odoo porque la ley obliga a guardarlas.
     """
-    if customer.odoo_partner_id:
-        odoo_call("unregister", customer.odoo_partner_id)
+    partner_id = customer.odoo_partner_id
+    if partner_id:
+        odoo_call("unregister", partner_id)
     for model in (RefreshToken, PasswordReset, Device, Notification, PurchaseDetailCache, PurchaseDocumentCache):
         db.execute(delete(model).where(model.customer_id == customer.id))
     db.execute(delete(LoginAttempt).where(LoginAttempt.email == customer.email))
@@ -128,3 +129,4 @@ def delete_me(customer: Customer = Depends(current_customer), db: Session = Depe
     customer.push_offers_opt_in = customer.email_marketing_opt_in = False
     db.commit()
     purchases.forget_customer(customer.id)
+    missions.forget_partner(partner_id)

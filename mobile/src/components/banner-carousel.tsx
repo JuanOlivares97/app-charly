@@ -6,9 +6,9 @@ import {
 } from 'react-native';
 
 import { bannerTarget, type Banner } from '@/lib/banners';
+import { WIDE_RATIO } from '@/lib/image-sizes';
 import { colors, fonts, radius } from '@/lib/theme';
 
-const HEIGHT = 156;
 const AUTOPLAY_MS = 5000;
 
 function open(link: string | null) {
@@ -110,8 +110,8 @@ export function BannerCarousel({ banners, loading }: { banners: Banner[]; loadin
 }
 
 const s = StyleSheet.create({
-  frame: { height: HEIGHT, borderRadius: radius.lg, overflow: 'hidden' },
-  slide: { height: HEIGHT, padding: 16, justifyContent: 'center', overflow: 'hidden', borderRadius: radius.lg },
+  frame: { aspectRatio: WIDE_RATIO, borderRadius: radius.lg, overflow: 'hidden' },
+  slide: { aspectRatio: WIDE_RATIO, padding: 16, justifyContent: 'center', overflow: 'hidden', borderRadius: radius.lg },
   skeleton: { backgroundColor: colors.placeholder },
   imgWrap: {
     position: 'absolute', right: -14, bottom: -16, width: 140, height: 140, borderRadius: 70,

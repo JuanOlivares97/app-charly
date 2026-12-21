@@ -12,10 +12,11 @@ bash odoo/seed-local.sh            # reglas de código de barras, horarios, usua
                                    # y la promo "Descuento 10% Super Clientes" (Súper Charly)
 ```
 
-El módulo queda en *Punto de Venta > App Super Charly*: Movimientos, Cupones canjeables,
-Puntos extra (multiplicadores) y Ajustes (pesos por punto, bono de bienvenida, días de vencimiento).
+El módulo queda en *App Charly Pay*: Beneficios (Misiones, Movimientos, Cupones canjeables, Puntos extra y
+Banners) y Configuración > Ajustes.
 
-> El módulo se copia a `Odoo ERP/addons` pero está excluido de git allí: **no hagas commit ni push en el repo del ERP**, porque despliega a producción.
+> El repo del ERP también versiona `addons/supercharly_app`, así que la copia aparece allá como cambios sin commit:
+> **un push a `main` del ERP la lleva a producción**. Si el ERP tiene una versión más nueva, el script se detiene.
 
 ## 2. Backend
 
@@ -83,3 +84,13 @@ En la app, para no cargar el servidor:
 - El detalle se pide solo al abrir una compra y queda guardado: volver a abrirla no llama al servidor.
 - Tirar hacia abajo refresca solo la primera página.
 - Sin backend: `EXPO_PUBLIC_MOCK_PURCHASES=1` en `mobile/.env.local` muestra 47 compras de ejemplo.
+
+## Probar las misiones
+
+Contrato y reglas: `docs/api-misiones.md`. Necesita el módulo 1.6.0 y la migración `d19f6b3c7e52` del backend.
+
+1. En Odoo: App Charly Pay → Beneficios → Misiones → Nueva. Para verla con cualquier cuenta, pon el grupo de control en 0.
+2. Publica. La app la muestra en menos de 5 minutos (reiniciar el backend la muestra al tiro).
+3. Vende en el PdV local identificando al cliente: el avance se mueve y el premio entra al saldo.
+4. Pruebas del módulo (usan `supercharly_tests` del ERP, en una copia de la base):
+   `odoo -d <copia> -u supercharly_app --test-tags /supercharly_app --stop-after-init`

@@ -53,6 +53,7 @@ function RootNavigator() {
         <Stack.Screen name="identificarme" />
         <Stack.Screen name="cupones" />
         <Stack.Screen name="notificaciones" />
+        <Stack.Screen name="misiones/[id]" />
         <Stack.Screen name="ofertas/[id]" />
         <Stack.Screen name="catalogo/[slug]" />
         <Stack.Screen name="cuenta" />

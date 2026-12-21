@@ -33,4 +33,5 @@ class ScAppPointMove(models.Model):
     company_id = fields.Many2one("res.company", "Local")
     pos_order_id = fields.Many2one("pos.order", "Venta", index=True, ondelete="set null")
     coupon_id = fields.Many2one("loyalty.card", "Cupón generado", ondelete="set null")
+    mission_id = fields.Many2one("sc.app.mission", "Misión", index=True, ondelete="set null")
     name = fields.Char("Detalle")

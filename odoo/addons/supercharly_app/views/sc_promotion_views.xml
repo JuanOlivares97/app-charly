@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sc_promotion_view_form_app" model="ir.ui.view">
+        <field name="name">sc.promotion.form.app</field>
+        <field name="model">sc.promotion</field>
+        <field name="inherit_id" ref="supercharly_promotions.sc_promotion_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='sc_web']" position="before">
+                <group string="App Súper Charly" name="sc_app">
+                    <group>
+                        <field name="x_app_image" widget="image" options="{'size': [120, 150]}"/>
+                    </group>
+                    <div class="text-muted">
+                        Medida: <strong>1080 × 1350 px</strong>. Con esta imagen la oferta va sin texto en la app: el
+                        producto y el precio deben ir en la imagen. Sin ella, la app muestra la foto del producto,
+                        el nombre y el precio.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

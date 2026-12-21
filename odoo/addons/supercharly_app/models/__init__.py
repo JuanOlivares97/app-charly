@@ -4,6 +4,9 @@ from . import sc_app_point_move
 from . import sc_app_points_rule
 from . import sc_app_coupon_template
 from . import sc_app_banner
+from . import sc_promotion
+from . import sc_app_mission
+from . import sc_app_mission_report
 from . import loyalty_card
 from . import pos_order
 from . import pos_session

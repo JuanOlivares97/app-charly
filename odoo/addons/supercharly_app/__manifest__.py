@@ -17,27 +17,34 @@ Lo que la app de fidelización necesita dentro de Odoo:
   servidor si la caja aún no lo tiene cargado.
 - Historial de compras de caja del cliente (liviano: pocos campos, paginado).
 - Banners del carrusel del inicio, administrables (campañas).
+- Misiones: metas de compra con premio en puntos que crea el encargado, con
+  escalones, segmentos, grupo de control, presupuesto, tope mensual e informe.
+- Imagen propia de cada oferta para la app, con las medidas recomendadas.
 - Consultor de precios de la app: precio con IVA y promociones de hoy por código
   de barras, con la lógica del consultor de la sala (supercharly_price_checker).
 - API (modelo sc.app.api) para el backend FastAPI, con el usuario técnico.
 """,
-    "version": "16.0.1.3.2",
+    "version": "16.0.1.6.0",
     "license": "LGPL-3",
     "author": "Super Charly",
     "category": "Sales/Point of Sale",
-    "depends": ["contacts", "point_of_sale", "pos_loyalty"],
+    "depends": ["contacts", "point_of_sale", "pos_loyalty", "l10n_cl_dte_point_of_sale", "supercharly_promotions"],
     "data": [
         "security/security.xml",
         "security/ir.model.access.csv",
         "data/loyalty_data.xml",
+        "data/weekday_data.xml",
         "data/ir_cron.xml",
         "views/sc_app_views.xml",
+        "views/sc_app_mission_views.xml",
+        "views/sc_promotion_views.xml",
         "views/res_partner_views.xml",
         
     ],
     "assets": {
         "point_of_sale.assets": [
             "supercharly_app/static/src/js/partner_barcode_fallback.js",
+            "supercharly_app/static/src/js/redeem_discount.js",
         ],
     },
     "post_init_hook": "post_init_hook",

@@ -54,3 +54,21 @@ La app y el backend la siguen así:
 | Límites | El código dura 15 minutos y acepta 5 intentos; para pedir otro hay que esperar 60 segundos, y se pueden pedir 5 por hora por correo (todo configurable en el backend) |
 | Cuentas antiguas | Siguen igual; `email_verified_at` queda vacío para las creadas antes de este cambio |
 | Sin SMTP | En desarrollo el código queda en el log del backend; en producción responde 503 |
+
+## Misiones e imágenes de ofertas (20-dic-2026)
+
+| Tema | Decisión |
+|---|---|
+| Quién las crea | El encargado, en Odoo (App Charly Pay > Beneficios > Misiones). No viene ninguna cargada |
+| Inicio de la app | Tarjetas con hasta 3 misiones que se deslizan de lado. El inicio ya no lleva el logo. Sin misiones, la sección desaparece |
+| Cuentan solas | El cliente no acepta ni activa nada. Cuentan las compras desde que se publica: no es retroactiva |
+| Tope mensual por cliente | Es un ajuste (0 = sin tope) y suma todas las misiones. Si un premio lo pasa, se entrega solo lo que queda |
+| Escalones | Los premios se suman |
+| Presupuesto agotado | La misión termina sola, también para quienes iban a medio camino |
+| Misión completada | Se sigue viendo, en verde, hasta que termina o se renueva |
+| Grupo de control | No ve la misión ni gana el premio. Es fijo por cliente y misión |
+| Devoluciones | Bajan el avance que dio esa compra. El premio ya entregado no se quita |
+| Tabaco, puntos y alcohol | El tabaco y lo pagado con puntos no cuentan. Con productos de alcohol, la misión queda solo para mayores de 18 |
+| Cambiar una misión publicada | Se puede cambiar título, textos, imagen, orden, término y límites. La meta, el premio y los clientes quedan fijos: se termina y se duplica |
+| Para después | Rachas, acciones dentro de la app, cupones o multiplicadores como premio, recordatorios y misiones pagadas por proveedores |
+| Ofertas | Con imagen propia (1080 × 1350 px) la tarjeta va sin texto. Las de alcohol mantienen la franja "+18 · Beber con moderación". Sin imagen, se ve la foto, el nombre y el precio |

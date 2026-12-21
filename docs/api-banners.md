@@ -20,9 +20,18 @@ Se administran en Odoo (campañas de marketing). Si la lista viene vacía o el e
 
 Campos en Odoo sugeridos: nombre, título, bajada, etiqueta, imagen, color de fondo, estilo de texto, enlace, secuencia, fecha inicio/fin, activo, empresa (Súper Charly / Bomba de Charly).
 
+## Medida de la imagen
+
+| Banner | Medida |
+|---|---|
+| Solo imagen (sin título) | **1200 × 550 px**. Llena el banner justo, sin recortes, en cualquier teléfono |
+| Imagen al lado del texto | **600 × 600 px**, PNG con fondo transparente |
+
+El formulario de Odoo muestra estas medidas y avisa si la imagen tiene otra proporción.
+
 ## Cómo está hecho (backend y Odoo)
 
-- Odoo: menú Punto de Venta → App Super Charly → **Banners del inicio** (modelo `sc.app.banner`).
+- Odoo: menú App Charly Pay → Beneficios → **Banners del inicio** (modelo `sc.app.banner`).
   Campos: nombre interno, campaña (código para medir), título, bajada, etiqueta, imagen, color de fondo,
   estilo de texto, enlace, orden, desde/hasta (hora de Chile), local, solo mayores de 18, activo.
   La lista muestra el estado: Programado, En la app o Terminado.

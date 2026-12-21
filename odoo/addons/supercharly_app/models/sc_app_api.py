@@ -12,6 +12,7 @@ from datetime import date
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .image_size import image_stamps
 from .res_config_settings import get_param
 from .res_partner import clean_rut, format_rut
 
@@ -241,7 +242,93 @@ class ScAppApi(models.AbstractModel):
         """Movimientos nuevos (para avisar por push 'Sumaste $23')."""
         self._check()
         moves = self.env["sc.app.point.move"].sudo().search([("id", ">", int(last_id))], order="id asc", limit=int(limit))
-        return [dict(self._move_payload(m), partner_id=m.partner_id.id) for m in moves]
+        result = []
+        for m in moves:
+            data = dict(self._move_payload(m), partner_id=m.partner_id.id)
+            if m.mission_id:
+                award = self.env["sc.app.mission.award"].sudo().search([("move_id", "=", m.id)], limit=1)
+                data["mission"] = {"id": m.mission_id.id, "title": m.mission_id.name,
+                                   "completed": bool(award.progress_id.completed_at)}
+            result.append(data)
+        return result
+
+    # ------------------------------------------------------------------ misiones
+    # Dos llamadas livianas: missions() es igual para todos (el backend la guarda
+    # unos minutos) y mission_progress() trae solo los números de un cliente.
+    @api.model
+    def missions(self):
+        self._check()
+        Mission = self.env["sc.app.mission"]
+        missions = Mission._sc_live(Mission._sc_today())
+        stamps = image_stamps(self.env, "sc.app.mission", "image", missions.ids)
+        return [{
+            "id": m.id,
+            "title": m.name,
+            "description": m.description or None,
+            "color": m.color,
+            "image_stamp": stamps.get(m.id),
+            "goal": m.goal_type,
+            "min_amount": m.min_amount,
+            "prizes": [{"target": t, "points": p} for t, p in m._sc_prizes()],
+            "repeat": m.repeat,
+            "date_from": _date(m.date_from),
+            "date_to": _date(m.date_to),
+            "weekdays": sorted(m.weekday_ids.mapped("code")),
+            "stores": [c.x_app_store_name or c.name for c in m.company_ids],
+            "products": self._mission_products(m),
+        } for m in missions]
+
+    def _mission_products(self, mission):
+        if not mission.goal_type.startswith("product"):
+            return []
+        products = mission.product_ids.with_context(display_default_code=False, lang="es_CL")
+        return (mission.categ_ids.mapped("name") + products.mapped("display_name"))[:12]
+
+    @api.model
+    def mission_images(self, mission_ids):
+        self._check()
+        missions = self.env["sc.app.mission"].sudo().browse([int(i) for i in mission_ids]).exists()
+        return {str(m.id): (m.image.decode() if m.image else None) for m in missions}
+
+    @api.model
+    def mission_progress(self, partner_id):
+        """Misiones que ve el cliente, con su avance en el período actual."""
+        self._check()
+        partner = self._partner(partner_id)
+        Mission = self.env["sc.app.mission"]
+        today = Mission._sc_today()
+        result = []
+        for m in Mission._sc_live(today):
+            if not m._sc_visible_for(partner):
+                continue
+            period, last_day = m._sc_period(today)
+            progress = m._sc_progress(partner, period)
+            result.append({
+                "id": m.id,
+                "value": progress.value,
+                "ends_on": _date(last_day),
+                "completed": bool(progress.completed_at),
+                "awards": [{"target": a.target, "points": a.points} for a in progress.award_ids.sorted("target")],
+            })
+        return result
+
+    @api.model
+    def mission_entries(self, partner_id, mission_id):
+        """Compras que ya cuentan en el período actual (detalle de la misión)."""
+        self._check()
+        partner = self._partner(partner_id)
+        Mission = self.env["sc.app.mission"]
+        today = Mission._sc_today()
+        mission = Mission._sc_live(today).filtered(lambda m: m.id == int(mission_id))
+        if not mission or not mission._sc_visible_for(partner):
+            raise UserError(_("Esta misión ya no está disponible."))
+        entries = mission._sc_progress(partner, mission._sc_period(today)[0]).entry_ids.filtered(lambda e: e.value > 0)
+        return [{
+            "date": _dt(e.pos_order_id.date_order),
+            "store": e.pos_order_id.company_id.x_app_store_name or e.pos_order_id.company_id.name,
+            "total": e.pos_order_id.amount_total,
+            "value": e.value,
+        } for e in entries[:20]]
 
     # ------------------------------------------------------------------ compras
     # Odoo comparte el servidor: todo con search_read/read_group (solo los campos
@@ -506,6 +593,7 @@ class ScAppApi(models.AbstractModel):
             ("use_partner_domain", "=", False),
             "|", ("date_type", "!=", "range"), "|", ("date_to", "=", False), ("date_to", ">=", today),
         ])
+        app_images = image_stamps(self.env, "sc.promotion", "x_app_image", promos.ids)
         result = []
         for data, promo in zip(promos._pos_payload(), promos):
             if promo.date_type == "specific" and promo.date_specific and promo.date_specific < today:
@@ -519,11 +607,19 @@ class ScAppApi(models.AbstractModel):
                 "company_id": company.id,
                 "store": company.x_app_store_name or company.name,
                 "write_date": _dt(promo.write_date),
+                "app_image_stamp": app_images.get(promo.id),
                 "image_product_id": next((g["featured_ids"][0] for g in data["groups"] if g["featured_ids"]), None)
                 or (data["product_ids"][0] if data["product_ids"] else None),
             })
             result.append(data)
         return result
+
+    @api.model
+    def promotion_images(self, promotion_ids):
+        """Imágenes hechas para la app (1080 × 1350 px), en base64."""
+        self._check()
+        promos = self.env["sc.promotion"].sudo().browse([int(i) for i in promotion_ids]).exists()
+        return {str(p.id): (p.x_app_image.decode() if p.x_app_image else None) for p in promos}
 
     # ------------------------------------------------------------------ consultor de precios
     def _price_checker_for(self, company):

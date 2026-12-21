@@ -163,6 +163,8 @@ export type Offer = {
   price_label: string;
   detail_label: string | null;
   image_url: string | null;
+  /** Imagen 1080×1350 hecha para la app: se muestra sola, sin texto. */
+  art_url?: string | null;
   is_alcohol: boolean;
   warning: string | null;
 };

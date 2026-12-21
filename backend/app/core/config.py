@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     poll_moves_every: int = 60
     coupon_reminder_every: int = 6 * 3600
     run_background_jobs: bool = True
+    missions_cache_seconds: int = 300  # cada cuánto se piden las misiones a Odoo
     banners_cache_seconds: int = 300  # cada cuánto se piden los banners a Odoo
     price_check_cache_seconds: int = 600  # consultor de precios: un código encontrado
     price_check_miss_seconds: int = 300  # un código que no existe

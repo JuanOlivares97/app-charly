@@ -139,6 +139,11 @@
                             <field name="active" widget="boolean_toggle"/>
                         </group>
                     </group>
+                    <div class="alert alert-info" role="status">
+                        <strong>Medidas de la imagen.</strong>
+                        Banner solo con imagen (sin título): <strong>1200 × 550 px</strong>, calza justo en todos los teléfonos.
+                        Imagen al lado del texto: <strong>600 × 600 px</strong>, PNG con fondo transparente.
+                    </div>
                     <div class="text-muted">La app muestra los banners activos y vigentes en el orden de la lista.
                         Los cambios se ven en la app en menos de 5 minutos. Sin banners, la app muestra las ofertas.</div>
                 </sheet>
@@ -210,6 +215,12 @@
                     </group>
                     <div class="text-muted">Cada punto vale $1 de descuento en caja. Los cupones y los puntos extra se
                         configuran en sus menús.</div>
+                    <h2>Misiones</h2>
+                    <group>
+                        <field name="sc_app_mission_monthly_cap"/>
+                    </group>
+                    <div class="text-muted">Suma los premios de todas las misiones del mes. Si un premio pasa el tope,
+                        el cliente recibe solo lo que le queda. En 0, no hay tope.</div>
                 </sheet>
             </form>
         </field>
@@ -222,16 +233,19 @@
         <field name="target">inline</field>
     </record>
 
-    <menuitem id="menu_sc_app_root" name="App Super Charly" parent="point_of_sale.menu_point_root" sequence="80"
-              groups="group_app_manager"/>
-    <menuitem id="menu_sc_app_moves" name="Movimientos Charly Points" parent="menu_sc_app_root"
+    <!-- App propia en la pantalla de inicio, fuera de Punto de Venta -->
+    <menuitem id="menu_sc_app_root" name="App Charly Pay" sequence="45" groups="group_app_manager"
+              web_icon="supercharly_app,static/description/icon.png"/>
+    <menuitem id="menu_sc_app_benefits" name="Beneficios" parent="menu_sc_app_root" sequence="10"/>
+    <menuitem id="menu_sc_app_config" name="Configuración" parent="menu_sc_app_root" sequence="90"/>
+    <menuitem id="menu_sc_app_moves" name="Movimientos Charly Points" parent="menu_sc_app_benefits"
               action="action_sc_app_point_move" sequence="10"/>
-    <menuitem id="menu_sc_app_coupons" name="Cupones canjeables" parent="menu_sc_app_root"
+    <menuitem id="menu_sc_app_coupons" name="Cupones canjeables" parent="menu_sc_app_benefits"
               action="action_sc_app_coupon_template" sequence="20"/>
-    <menuitem id="menu_sc_app_banners" name="Banners del inicio" parent="menu_sc_app_root"
+    <menuitem id="menu_sc_app_banners" name="Banners del inicio" parent="menu_sc_app_config"
               action="action_sc_app_banner" sequence="25"/>
-    <menuitem id="menu_sc_app_rules" name="Puntos extra (campañas)" parent="menu_sc_app_root"
+    <menuitem id="menu_sc_app_rules" name="Puntos extra (campañas)" parent="menu_sc_app_benefits"
               action="action_sc_app_points_rule" sequence="30"/>
-    <menuitem id="menu_sc_app_settings" name="Ajustes" parent="menu_sc_app_root"
+    <menuitem id="menu_sc_app_settings" name="Ajustes" parent="menu_sc_app_config"
               action="action_sc_app_settings" sequence="90"/>
 </odoo>

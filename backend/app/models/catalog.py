@@ -55,6 +55,7 @@ class Offer(Base):
     weekdays: Mapped[list] = mapped_column(JSON, default=list)
     is_alcohol: Mapped[bool] = mapped_column(Boolean, default=False)
     image_path: Mapped[str | None] = mapped_column(String(255))
+    art_path: Mapped[str | None] = mapped_column(String(255))  # imagen hecha para la app (reemplaza foto y texto)
     raw: Mapped[dict] = mapped_column(JSON)
     first_seen_at: Mapped[datetime] = mapped_column(default=utcnow)
     notified_at: Mapped[datetime | None] = mapped_column()

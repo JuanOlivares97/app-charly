@@ -194,6 +194,7 @@ def sync_offers(db: Session, odoo: OdooClient, notify: bool = True) -> int:
     existing = {o.id: o for o in db.scalars(select(Offer)).all()}
     seen = set()
     new_offers: list[Offer] = []
+    need_art: dict[int, str] = {}
     for p in promos:
         if p.get("has_tobacco"):
             continue
@@ -220,10 +221,20 @@ def sync_offers(db: Session, odoo: OdooClient, notify: bool = True) -> int:
             else:
                 images = odoo.api("product_images", [img_pid], 512)
                 offer.image_path = _save_image(p["id"], images.get(str(img_pid)) or images.get(img_pid), "offers")
+        stamp = p.get("app_image_stamp")
+        if not stamp:
+            offer.art_path = None
+        elif not (offer.art_path or "").startswith(f"offer-art/{p['id']}-{stamp}."):
+            need_art[p["id"]] = stamp
         db.add(offer)
         seen.add(p["id"])
         if is_new and offer_is_current(p):
             new_offers.append(offer)
+    if need_art:
+        db.flush()
+        images = odoo.api("promotion_images", list(need_art))
+        for oid, stamp in need_art.items():  # diseño del encargado: se muestra tal cual, sin quitarle el fondo
+            db.get(Offer, oid).art_path = _save_image(f"{oid}-{stamp}", images.get(str(oid)), "offer-art")
     gone = set(existing) - seen
     if gone:
         db.execute(delete(Offer).where(Offer.id.in_(gone)))
@@ -269,6 +280,12 @@ def poll_point_moves(db: Session, odoo: OdooClient) -> int:
     push = PushService(db)
     for m in moves:
         customer = by_partner.get(m["partner_id"])
+        if customer and m.get("mission"):
+            from app.api import missions
+
+            missions.forget_partner(m["partner_id"])
+            _notify_mission(push, customer, m)
+            continue
         if customer and m["type"] in ("earn", "redeem", "expire"):
             pts = abs(int(m["points"]))
             if m["type"] == "earn":
@@ -286,6 +303,14 @@ def poll_point_moves(db: Session, odoo: OdooClient) -> int:
     set_state(db, "last_point_move_id", str(moves[-1]["id"]))
     db.commit()
     return len(moves)
+
+
+def _notify_mission(push: PushService, customer: Customer, move: dict) -> None:
+    mission, amount = move["mission"], clp(abs(int(move["points"])))
+    title = "¡Misión completada!" if mission["completed"] else "¡Ganaste un premio de tu misión!"
+    push.notify(customer, kind="mission", title=title, body=f"{mission['title']}: sumaste {amount} a tu saldo.",
+                deep_link=f"supercharly://misiones/{mission['id']}",
+                data={"move_id": move["id"], "mission_id": mission["id"]}, dedupe_key=f"move:{move['id']}")
 
 
 def remind_expiring_coupons(db: Session, odoo: OdooClient, days: int = 3) -> int:

@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BannerCarousel } from '@/components/banner-carousel';
+import { MissionCards } from '@/components/mission-cards';
 import { Card, Header, OfferCard, Screen, SectionTitle, T } from '@/components/ui';
 import { type MyCoupon, type Offer, type Wallet } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { offersAsBanners, useBanners } from '@/lib/banners';
 import { clp, superClienteDiscount } from '@/lib/format';
+import { useMissions } from '@/lib/missions';
 import { colors, fonts } from '@/lib/theme';
 import { useApi } from '@/lib/use-api';
 
@@ -18,6 +20,7 @@ export default function HomeScreen() {
   const offers = useApi<Offer[]>('/offers');
   const coupons = useApi<{ mine: MyCoupon[] }>('/coupons');
   const banners = useBanners();
+  const missions = useMissions();
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
@@ -29,7 +32,7 @@ export default function HomeScreen() {
 
   async function refresh() {
     setRefreshing(true);
-    await Promise.all([wallet.reload(), offers.reload(), coupons.reload(), banners.refetch()]);
+    await Promise.all([wallet.reload(), offers.reload(), coupons.reload(), banners.refetch(), missions.reload()]);
     setRefreshing(false);
   }
 
@@ -42,14 +45,24 @@ export default function HomeScreen() {
       refreshing={refreshing}
       onRefresh={refresh}
       header={
-        <Header>
-          <Text style={s.hello}>Hola, {profile?.first_name}</Text>
-          <Text style={s.points}>
-            Tienes <Text style={s.pointsNum}>{points}</Text> Charly Points
-          </Text>
-        </Header>
+        <Header
+          lead={
+            <>
+              <Text style={s.hello} numberOfLines={1}>Hola, {profile?.first_name}</Text>
+              <Text style={s.points}>
+                Tienes <Text style={s.pointsNum}>{points}</Text> Charly Points
+              </Text>
+            </>
+          }
+        />
       }>
       <BannerCarousel banners={slides} loading={banners.isLoading || (!offers.data && !offers.error)} />
+      {missions.data?.length ? (
+        <>
+          <SectionTitle title="Tus misiones" />
+          <MissionCards missions={missions.data} />
+        </>
+      ) : null}
       {superCliente ? (
         <View style={s.superCliente}>
           <View style={s.pct}>
@@ -89,7 +102,7 @@ export default function HomeScreen() {
 }
 
 const s = StyleSheet.create({
-  hello: { fontFamily: fonts.heavy, fontSize: 24, color: colors.white, marginTop: 10 },
+  hello: { fontFamily: fonts.heavy, fontSize: 24, color: colors.white },
   points: { fontFamily: fonts.regular, fontSize: 16, color: 'rgba(255,255,255,0.95)', marginTop: 2 },
   pointsNum: { fontFamily: fonts.heavy, fontSize: 17.5, color: colors.accent },
   superCliente: { backgroundColor: colors.primaryDark, borderRadius: 22, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },

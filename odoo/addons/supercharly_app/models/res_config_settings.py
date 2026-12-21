@@ -6,6 +6,7 @@ DEFAULTS = {
     "amount_per_point": 1000,  # $ pagados (con IVA) por cada punto
     "welcome_bonus": 1000,  # puntos al registrarse en la app (por confirmar)
     "expiry_days": 183,  # 6 meses sin movimientos
+    "mission_monthly_cap": 0,  # puntos de misiones por cliente al mes (0 = sin tope)
     "history_months": 12,  # meses de compras que la app muestra (cuida el servidor)
 }
 
@@ -45,6 +46,13 @@ class ResConfigSettings(models.TransientModel):
         config_parameter=PARAM + "history_months",
         default=DEFAULTS["history_months"],
         help="Cuántos meses hacia atrás ve el cliente sus compras en la app. Menos meses = consultas más livianas.",
+    )
+    sc_app_mission_monthly_cap = fields.Integer(
+        "Tope mensual de puntos por cliente",
+        config_parameter=PARAM + "mission_monthly_cap",
+        default=DEFAULTS["mission_monthly_cap"],
+        help="Suma los premios de todas las misiones del mes. Si un premio pasa el tope, se entrega solo lo que queda. "
+        "0 = sin tope.",
     )
     sc_app_wallet_program_id = fields.Many2one(
         "loyalty.program",

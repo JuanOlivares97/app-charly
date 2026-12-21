@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sc_app_mission_tree" model="ir.ui.view">
+        <field name="name">sc.app.mission.tree</field>
+        <field name="model">sc.app.mission</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="status == 'ended'">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="goal_type"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="participant_count"/>
+                <field name="completed_count"/>
+                <field name="points_given"/>
+                <field name="status" widget="badge" decoration-success="status == 'live'"
+                       decoration-info="status == 'scheduled'" decoration-warning="status == 'paused'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sc_app_mission_form" model="ir.ui.view">
+        <field name="name">sc.app.mission.form</field>
+        <field name="model">sc.app.mission</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Publicar" class="oe_highlight"
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"
+                            confirm="Al publicar, la meta, el premio y los clientes quedan fijos. ¿Publicar la misión?"/>
+                    <button name="action_pause" type="object" string="Pausar"
+                            attrs="{'invisible': [('state', '!=', 'published')]}"/>
+                    <button name="action_resume" type="object" string="Reanudar" class="oe_highlight"
+                            attrs="{'invisible': [('state', '!=', 'paused')]}"/>
+                    <button name="action_end" type="object" string="Terminar"
+                            attrs="{'invisible': [('state', 'not in', ('published', 'paused'))]}"
+                            confirm="La misión deja de verse en la app. Lo ya ganado se mantiene. ¿Terminarla?"/>
+                    <button name="action_draft" type="object" string="Volver a borrador"
+                            attrs="{'invisible': ['|', ('state', '=', 'draft'), ('participant_count', '>', 0)]}"/>
+                    <button name="action_duplicate" type="object" string="Duplicar"
+                            attrs="{'invisible': [('id', '=', False)]}"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,scheduled,live,ended"/>
+                </header>
+                <sheet>
+                    <field name="state" invisible="1"/>
+                    <field name="active" invisible="1"/>
+                    <field name="id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_progress" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="participant_count" widget="statinfo"/>
+                        </button>
+                        <button name="action_view_progress" type="object" class="oe_stat_button" icon="fa-check"
+                                context="{'only_completed': True}">
+                            <field name="completed_count" widget="statinfo"/>
+                        </button>
+                        <button name="action_view_points" type="object" class="oe_stat_button" icon="fa-star">
+                            <field name="points_given" widget="statinfo"/>
+                        </button>
+                        <button name="action_report" type="object" class="oe_stat_button" icon="fa-bar-chart"
+                                string="Ver informe" attrs="{'invisible': [('published_at', '=', False)]}"/>
+                    </div>
+                    <widget name="web_ribbon" title="Archivada" bg_color="bg-danger"
+                            attrs="{'invisible': [('active', '=', True)]}"/>
+                    <div class="alert alert-warning" role="status" attrs="{'invisible': [('end_reason', '=', False)]}">
+                        <field name="end_reason" readonly="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ven 4 veces en febrero"/></h1>
+                    </div>
+                    <group>
+                        <group string="Qué tiene que lograr el cliente">
+                            <field name="goal_type" widget="radio" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="target"
+                                   attrs="{'readonly': [('state', '!=', 'draft')], 'invisible': [('reward_type', '=', 'tiers')]}"/>
+                            <field name="categ_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   attrs="{'readonly': [('state', '!=', 'draft')], 'invisible': [('goal_type', 'not in', ('product_qty', 'product_amount'))]}"/>
+                            <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   attrs="{'readonly': [('state', '!=', 'draft')], 'invisible': [('goal_type', 'not in', ('product_qty', 'product_amount'))]}"/>
+                            <field name="min_amount" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="weekday_ids" widget="many2many_checkboxes"
+                                   attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                        </group>
+                        <group string="Cuándo y dónde">
+                            <field name="date_from" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="date_to"/>
+                            <field name="company_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   placeholder="Todos" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="published_at" attrs="{'invisible': [('published_at', '=', False)]}"/>
+                            <div colspan="2" class="text-muted">Las compras hechas antes de publicar no cuentan.</div>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Premio">
+                            <field name="reward_type" widget="radio" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="points"
+                                   attrs="{'readonly': [('state', '!=', 'draft')], 'invisible': [('reward_type', '=', 'tiers')]}"/>
+                            <field name="tier_ids" nolabel="1" colspan="2"
+                                   attrs="{'readonly': [('state', '!=', 'draft')], 'invisible': [('reward_type', '!=', 'tiers')]}">
+                                <tree editable="bottom">
+                                    <field name="target"/>
+                                    <field name="points" sum="Total"/>
+                                </tree>
+                            </field>
+                            <field name="repeat" widget="radio" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                        </group>
+                        <group string="A quién y cuánto">
+                            <field name="segment" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="segment_days"
+                                   attrs="{'readonly': [('state', '!=', 'draft')], 'invisible': [('segment', '=', 'all')]}"/>
+                            <field name="adults_only"/>
+                            <field name="control_pct" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="max_customers"/>
+                            <field name="points_budget"/>
+                            <field name="monthly_cap" attrs="{'invisible': [('monthly_cap', '=', 0)]}"/>
+                            <div colspan="2" class="alert alert-warning" role="status"
+                                 attrs="{'invisible': [('monthly_cap', '!=', 0)]}">
+                                No hay tope mensual de puntos por cliente. Se define en Configuración › Ajustes.
+                            </div>
+                        </group>
+                    </group>
+                    <group string="Cómo se ve en la app">
+                        <group>
+                            <field name="description" placeholder="Compra 4 veces y gana $1.000 para tu próxima compra."/>
+                            <field name="color" widget="color"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="image" widget="image" options="{'size': [240, 110]}"/>
+                            <div colspan="2" class="text-muted">
+                                Opcional, para el detalle. Medida: <strong>1200 × 550 px</strong>.
+                            </div>
+                        </group>
+                    </group>
+                    <div class="text-muted">Nunca cuentan el tabaco, los vapers ni lo pagado con puntos. Si el cliente
+                        devuelve una compra, baja el avance que dio. Los cambios se ven en la app en menos de 5 minutos.</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sc_app_mission_search" model="ir.ui.view">
+        <field name="name">sc.app.mission.search</field>
+        <field name="model">sc.app.mission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="published" string="Publicadas" domain="[('state', '=', 'published')]"/>
+                <filter name="draft" string="Borradores" domain="[('state', '=', 'draft')]"/>
+                <filter name="inactive" string="Archivadas" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sc_app_mission" model="ir.actions.act_window">
+        <field name="name">Misiones</field>
+        <field name="res_model">sc.app.mission</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crea la primera misión</p>
+            <p>Pon una meta de compra y un premio en puntos. Al publicarla aparece en el inicio de la app.</p>
+        </field>
+    </record>
+
+    <record id="view_sc_app_mission_progress_tree" model="ir.ui.view">
+        <field name="name">sc.app.mission.progress.tree</field>
+        <field name="model">sc.app.mission.progress</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="partner_id"/>
+                <field name="mission_id"/>
+                <field name="period"/>
+                <field name="value"/>
+                <field name="awarded_points" sum="Total"/>
+                <field name="completed_at"/>
+                <field name="write_date" string="Último cambio"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sc_app_mission_progress_form" model="ir.ui.view">
+        <field name="name">sc.app.mission.progress.form</field>
+        <field name="model">sc.app.mission.progress</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="mission_id"/>
+                            <field name="period"/>
+                        </group>
+                        <group>
+                            <field name="value"/>
+                            <field name="awarded_points"/>
+                            <field name="completed_at"/>
+                        </group>
+                    </group>
+                    <group string="Compras que cuentan">
+                        <field name="entry_ids" nolabel="1" colspan="2">
+                            <tree><field name="pos_order_id"/><field name="value"/></tree>
+                        </field>
+                    </group>
+                    <group string="Premios entregados">
+                        <field name="award_ids" nolabel="1" colspan="2">
+                            <tree><field name="target"/><field name="points"/><field name="create_date" string="Fecha"/></tree>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_sc_app_mission_progress" model="ir.actions.act_window">
+        <field name="name">Avance de clientes</field>
+        <field name="res_model">sc.app.mission.progress</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_sc_app_mission_report_form" model="ir.ui.view">
+        <field name="name">sc.app.mission.report.form</field>
+        <field name="model">sc.app.mission.report</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <field name="has_control" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="mission_id" readonly="1"/>
+                        <field name="date_start" readonly="1"/>
+                        <field name="date_end" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="participants" readonly="1"/>
+                        <field name="completed" readonly="1"/>
+                        <field name="points_given" readonly="1"/>
+                    </group>
+                </group>
+                <field name="line_ids" readonly="1">
+                    <tree>
+                        <field name="name"/>
+                        <field name="customers"/>
+                        <field name="buyers"/>
+                        <field name="orders"/>
+                        <field name="sales"/>
+                        <field name="ticket" string="Ticket"/>
+                        <field name="visits_per_customer" string="Compras c/u"/>
+                        <field name="sales_per_customer" string="Ventas c/u"/>
+                        <field name="sales_before" string="Antes c/u"/>
+                    </tree>
+                </field>
+                <group string="Los que ven la misión frente al grupo de control"
+                       attrs="{'invisible': [('has_control', '=', False)]}">
+                    <field name="ticket_diff" readonly="1"/>
+                    <field name="visits_diff" readonly="1"/>
+                    <field name="sales_diff" readonly="1"/>
+                </group>
+                <div class="alert alert-info" role="status" attrs="{'invisible': [('has_control', '=', True)]}">
+                    El grupo de control aún no tiene compras: todavía no hay con qué comparar.
+                </div>
+                <div class="text-muted">"Ven la misión" incluye a todos los clientes que la ven, participen o no.
+                    "c/u" es por cliente y "Antes" es un período igual de largo, justo
+                    antes de la misión. Con pocos clientes, las diferencias pueden ser casualidad.</div>
+                <footer><button string="Cerrar" special="cancel" class="btn-secondary"/></footer>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_sc_app_missions" name="Misiones" parent="menu_sc_app_benefits"
+              action="action_sc_app_mission" sequence="5"/>
+</odoo>

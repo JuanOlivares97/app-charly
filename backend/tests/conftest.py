@@ -18,6 +18,10 @@ class FakeOdoo:
         self.points = {}
         self.calls = []
         self.unregistered = []
+        self.missions = []  # definiciones que entrega Odoo
+        self.progress = {}  # partner -> avance
+        self.moves = []
+        self.promotions = []
         # 45 compras del primer cliente (ids 1..45); la 7 es de otro cliente
         self.orders = {i: 100 for i in range(1, 46)}
         self.orders[7] = 999
@@ -52,6 +56,18 @@ class FakeOdoo:
         if method == "super_cliente":
             return {"discount": 10.0, "stores": [{"company_id": 9, "store": "Súper Charly", "discount": 10.0,
                                                   "promotion_id": 514, "name": "Descuento 10% Super Clientes"}]}
+        if method == "missions":
+            return self.missions
+        if method == "mission_progress":
+            return self.progress.get(args[0], [])
+        if method == "mission_entries":
+            return [{"date": "2026-12-11 18:03:00", "store": "Súper Charly", "total": 12500, "value": 1}]
+        if method in ("mission_images", "promotion_images"):
+            return {str(i): "iVBORw0KGgo=" for i in args[0]}
+        if method == "moves_since":
+            return [m for m in self.moves if m["id"] > args[0]]
+        if method == "promotions":
+            return self.promotions
         if method == "price_lookup":
             return [dict(r) for code in args[0] for r in self.prices.get(code, [])][:2]
         if method == "product_images":

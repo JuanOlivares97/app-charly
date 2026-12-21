@@ -7,3 +7,11 @@ access_coupon_user,sc.app.coupon.template user,model_sc_app_coupon_template,poin
 access_coupon_manager,sc.app.coupon.template manager,model_sc_app_coupon_template,group_app_manager,1,1,1,1
 access_banner_user,sc.app.banner user,model_sc_app_banner,point_of_sale.group_pos_user,1,0,0,0
 access_banner_manager,sc.app.banner manager,model_sc_app_banner,group_app_manager,1,1,1,1
+access_mission_manager,sc.app.mission manager,model_sc_app_mission,group_app_manager,1,1,1,1
+access_mission_tier_manager,sc.app.mission.tier manager,model_sc_app_mission_tier,group_app_manager,1,1,1,1
+access_mission_progress_manager,sc.app.mission.progress manager,model_sc_app_mission_progress,group_app_manager,1,0,0,0
+access_mission_entry_manager,sc.app.mission.entry manager,model_sc_app_mission_entry,group_app_manager,1,0,0,0
+access_mission_award_manager,sc.app.mission.award manager,model_sc_app_mission_award,group_app_manager,1,0,0,0
+access_mission_report_manager,sc.app.mission.report manager,model_sc_app_mission_report,group_app_manager,1,1,1,1
+access_mission_report_line_manager,sc.app.mission.report.line manager,model_sc_app_mission_report_line,group_app_manager,1,1,1,1
+access_weekday_manager,sc.app.weekday manager,model_sc_app_weekday,group_app_manager,1,0,0,0

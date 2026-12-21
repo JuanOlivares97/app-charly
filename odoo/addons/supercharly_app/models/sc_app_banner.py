@@ -3,6 +3,8 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .image_size import WIDE, size_warning
+
 COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -23,7 +25,8 @@ class ScAppBanner(models.Model):
     subtitle = fields.Char("Bajada", help="Ej. Súper Charly · hasta el domingo")
     badge = fields.Char("Etiqueta", help="Ej. Solo esta semana")
     image = fields.Image("Imagen", max_width=1200, max_height=1200,
-                         help="Se muestra a la derecha del texto, o sola si no hay título. PNG con fondo transparente queda mejor.")
+                         help="Sin título, la imagen ocupa todo el banner: 1200 × 550 px. Con título, va a la derecha "
+                              "del texto: 600 × 600 px, PNG con fondo transparente.")
     background_color = fields.Char("Color de fondo", default="#EEB80B", required=True)
     text_style = fields.Selection(
         [("dark", "Texto azul (fondo claro)"), ("light", "Texto blanco (fondo oscuro)")],
@@ -58,6 +61,12 @@ class ScAppBanner(models.Model):
     @api.model
     def _sc_today(self):
         return fields.Date.context_today(self.with_context(tz="America/Santiago"))
+
+    @api.onchange("image", "title")
+    def _onchange_image(self):
+        if self.title:
+            return None  # con texto, la imagen se ajusta entera dentro del círculo
+        return size_warning(self.image, WIDE, _("Banner solo con imagen"))
 
     @api.constrains("background_color")
     def _check_color(self):

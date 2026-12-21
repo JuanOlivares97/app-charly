@@ -28,7 +28,7 @@ def offer_payload(o: Offer) -> dict:
     return {
         "id": o.id, "name": o.name, "store_id": o.store_id, "store_name": o.store_name,
         "price_label": o.price_label, "detail_label": o.detail_label, "date_to": o.date_to,
-        "image_url": media_url(o.image_path), "is_alcohol": o.is_alcohol,
+        "image_url": media_url(o.image_path), "art_url": media_url(o.art_path), "is_alcohol": o.is_alcohol,
         "warning": ALCOHOL_WARNING if o.is_alcohol else None,
         "deep_link": f"supercharly://ofertas/{o.id}",
     }
