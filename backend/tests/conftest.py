@@ -127,8 +127,14 @@ def fake_odoo(monkeypatch):
     return fake
 
 
+# Correos "enviados" durante un test: (para, asunto, texto)
+OUTBOX: list[tuple[str, str, str]] = []
+
+
 @pytest.fixture()
 def client(fake_odoo, monkeypatch):
+    OUTBOX.clear()
+    monkeypatch.setattr("app.api.auth.send_mail", lambda to, subject, text: OUTBOX.append((to, subject, text)) or True)
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     Session = sessionmaker(engine, expire_on_commit=False)

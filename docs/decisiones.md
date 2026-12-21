@@ -43,3 +43,14 @@ La app y el backend la siguen así:
 | Eliminar la cuenta | En el momento: Odoo quita el registro en la app, el QR y la fecha de nacimiento, y deja el saldo en cero (movimiento "Ajuste"). El backend borra sesiones, teléfonos, notificaciones, compras y boletas guardadas, y deja la cuenta anónima. El contacto en Odoo, sus ventas y boletas quedan porque la ley obliga a guardarlas |
 | Textos en la app | Cuenta > Términos y privacidad es un resumen con enlaces a la política y a los términos del sitio; el registro enlaza a los dos |
 | Permisos | Solo cámara (escanear), internet, vibración y notificaciones. Sin micrófono, almacenamiento, ventanas superpuestas ni Face ID |
+
+## Verificar el correo al registrarse (20-dic-2026)
+
+| Tema | Decisión |
+|---|---|
+| Para qué | Que el cliente anote un correo que de verdad usa |
+| Cómo | El registro tiene dos pasos: `POST /auth/register/code` revisa los datos (RUT, correo, edad, términos) y envía un código de 6 números; `POST /auth/register` crea la cuenta solo con el código correcto |
+| Cuándo se crea la cuenta | Recién con el código: antes no se toca Odoo, así que un correo falso no recibe el bono de bienvenida |
+| Límites | El código dura 15 minutos y acepta 5 intentos; para pedir otro hay que esperar 60 segundos, y se pueden pedir 5 por hora por correo (todo configurable en el backend) |
+| Cuentas antiguas | Siguen igual; `email_verified_at` queda vacío para las creadas antes de este cambio |
+| Sin SMTP | En desarrollo el código queda en el log del backend; en producción responde 503 |

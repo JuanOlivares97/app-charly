@@ -51,6 +51,13 @@ class Settings(BaseSettings):
     terms_version: str = "3.0"
     min_age_years: int = 14
 
+    # Verificación del correo al registrarse (código de 6 dígitos)
+    require_email_verification: bool = True
+    email_code_minutes: int = 15  # cuánto dura un código
+    email_code_resend_seconds: int = 60  # espera para pedir otro
+    email_code_max_per_hour: int = 5  # códigos por correo en una hora
+    email_code_max_attempts: int = 5  # intentos por código
+
     login_max_attempts: int = 5
     login_window_minutes: int = 15
 

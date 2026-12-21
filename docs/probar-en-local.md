@@ -56,6 +56,9 @@ npx expo start
 | camila@correo.cl | clave1234 | Adulta, RUT 12.345.678-5, ya canjeó un cupón de $1.000 |
 | pedro@prueba.cl | clave1234 | Menor de 18: no ve alcohol |
 
+Para crear una cuenta nueva, la app pide el código de 6 números que llega al correo. En local, sin SMTP,
+el código aparece en la consola del backend (línea "SMTP sin configurar. Correo a …").
+
 ## Probar puntos en caja (PdV local)
 
 1. Abre una sesión de PdV de Súper Charly o Bomba de Charly.

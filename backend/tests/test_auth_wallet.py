@@ -4,8 +4,23 @@ USER = {
 }
 
 
+def last_code(email: str) -> str:
+    """El código de 6 dígitos del último correo enviado a `email`."""
+    import re
+
+    from tests.conftest import OUTBOX
+
+    text = next(t for to, _s, t in reversed(OUTBOX) if to == email.lower())
+    return re.search(r"\b(\d{6})\b", text).group(1)
+
+
 def register(client, **kw):
-    return client.post("/auth/register", json={**USER, **kw})
+    """Registro completo: pide el código, lo lee del correo y crea la cuenta."""
+    body = {**USER, **kw}
+    sent = client.post("/auth/register/code", json=body)
+    if sent.status_code != 202:
+        return sent
+    return client.post("/auth/register", json={**body, "email_code": last_code(body["email"])})
 
 
 def auth(token):
@@ -91,7 +106,7 @@ def test_minimum_age(client):
     assert client.get("/me", headers=auth(r.json()["access_token"])).json()["is_adult"] is False
 
 
-def test_delete_account_erases_personal_data(client, fake_odoo):
+def test_delete_account_erases_personal_data(client, fake_odoo, monkeypatch):
     from sqlalchemy import func, select
 
     from app.core.db import get_db
@@ -128,5 +143,78 @@ def test_delete_account_erases_personal_data(client, fake_odoo):
     assert db.scalar(select(func.count()).select_from(Event).where(Event.customer_id == c.id)) == 0
 
     # Puede volver a registrarse con el mismo RUT y correo: Odoo lo enlaza al mismo contacto
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "email_code_resend_seconds", 0)
     r = register(client)
     assert r.status_code == 201, r.text
+
+
+def test_register_needs_email_code(client, fake_odoo):
+    # Sin código no se crea la cuenta ni se toca Odoo
+    r = client.post("/auth/register", json=USER)
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "email_code_required"
+    assert "register" not in fake_odoo.calls
+
+    assert client.post("/auth/register/code", json=USER).status_code == 202
+    to, subject, text = __import__("tests.conftest", fromlist=["OUTBOX"]).OUTBOX[-1]
+    code = last_code(USER["email"])
+    assert to == "camila@correo.cl" and code in subject and code in text
+
+    # Pedir otro de inmediato: hay que esperar
+    r = client.post("/auth/register/code", json=USER)
+    assert r.status_code == 429 and "segundos" in r.json()["detail"]
+
+    wrong = "000000" if code != "000000" else "111111"
+    r = client.post("/auth/register", json={**USER, "email_code": wrong})
+    assert r.status_code == 400 and r.json()["detail"]["code"] == "email_code_invalid"
+    assert "4 intentos" in r.json()["detail"]["message"]
+
+    r = client.post("/auth/register", json={**USER, "email_code": code})
+    assert r.status_code == 201, r.text
+    # El código ya se usó: no sirve para otra cuenta con el mismo correo
+    assert client.post("/auth/register", json={**USER, "rut": "11.111.111-1", "email_code": code}).status_code == 409
+
+
+def test_email_code_locks_after_attempts(client, fake_odoo):
+    assert client.post("/auth/register/code", json=USER).status_code == 202
+    code = last_code(USER["email"])
+    wrong = "000000" if code != "000000" else "111111"
+    for _ in range(5):
+        assert client.post("/auth/register", json={**USER, "email_code": wrong}).status_code == 400
+    r = client.post("/auth/register", json={**USER, "email_code": code})
+    assert r.status_code == 400 and r.json()["detail"]["code"] == "email_code_expired"
+    assert "register" not in fake_odoo.calls
+
+
+def test_email_code_checks_data_first(client):
+    assert register(client).status_code == 201
+    OUTBOX = __import__("tests.conftest", fromlist=["OUTBOX"]).OUTBOX
+    sent = len(OUTBOX)
+    # Mismo RUT o mismo correo: no se envía código
+    assert client.post("/auth/register/code", json={**USER, "email": "otra@correo.cl"}).status_code == 409
+    assert client.post("/auth/register/code", json={**USER, "rut": "11.111.111-1"}).status_code == 409
+    assert client.post("/auth/register/code", json={**USER, "accept_terms": False}).status_code == 422
+    assert len(OUTBOX) == sent
+
+
+def test_email_code_send_failure(client, monkeypatch):
+    def broken(*_a):
+        raise OSError("smtp caído")
+
+    monkeypatch.setattr("app.api.auth.send_mail", broken)
+    r = client.post("/auth/register/code", json=USER)
+    assert r.status_code == 503
+    # No quedó un código guardado que obligue a esperar
+    monkeypatch.setattr("app.api.auth.send_mail", lambda *a: True)
+    assert client.post("/auth/register/code", json=USER).status_code == 202
+
+
+def test_email_code_without_smtp_in_prod(client, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr("app.api.auth.send_mail", lambda *a: False)  # SMTP sin configurar
+    monkeypatch.setattr(get_settings(), "app_env", "prod")
+    assert client.post("/auth/register/code", json=USER).status_code == 503
+    monkeypatch.setattr(get_settings(), "app_env", "dev")  # en desarrollo el código queda en el log
+    assert client.post("/auth/register/code", json=USER).status_code == 202

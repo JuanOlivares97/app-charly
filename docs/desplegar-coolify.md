@@ -21,7 +21,7 @@ Al arrancar, el contenedor aplica las migraciones (`alembic upgrade head`) y lue
 | `ADMIN_API_KEY` | clave larga al azar, protege `/admin` |
 | `PUBLIC_BASE_URL` | el dominio de arriba, ej. `https://api-prueba.tudominio.cl` (para las fotos) |
 | `ODOO_URL`, `ODOO_DB`, `ODOO_USER`, `ODOO_API_KEY` | el Odoo que tenga instalado el módulo `supercharly_app` |
-| `SMTP_*` | para correos de recuperar clave (opcional) |
+| `SMTP_*` | **obligatorio**: envía el código de 6 dígitos para crear la cuenta y el de recuperar clave. Sin SMTP en producción, `/auth/register/code` responde 503 y nadie puede registrarse |
 | `PUSH_DRY_RUN` | `true` mientras pruebas, si no quieres enviar push reales |
 
 Si `ODOO_URL` queda vacío, la API levanta igual pero sin sincronizar catálogo ni puntos.

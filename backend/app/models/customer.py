@@ -16,6 +16,7 @@ class Customer(Base):
     rut: Mapped[str] = mapped_column(String(12), unique=True, index=True)  # 12345678-5
     name: Mapped[str] = mapped_column(String(120))
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
+    email_verified_at: Mapped[datetime | None] = mapped_column()  # con el código de 6 dígitos al registrarse
     phone: Mapped[str | None] = mapped_column(String(30))
     birthdate: Mapped[date] = mapped_column(Date)
     password_hash: Mapped[str] = mapped_column(String(255))
@@ -77,4 +78,22 @@ class LoginAttempt(Base):
     email: Mapped[str] = mapped_column(String(254), index=True)
     ip: Mapped[str | None] = mapped_column(String(64))
     success: Mapped[bool] = mapped_column(Boolean)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow, index=True)
+
+
+class EmailVerification(Base):
+    """Código de 6 dígitos que se envía al correo antes de crear la cuenta.
+
+    Así el cliente anota un correo que de verdad usa. No apunta a un cliente: la cuenta
+    se crea recién cuando el código es correcto.
+    """
+
+    __tablename__ = "email_verifications"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(254), index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column()
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    used_at: Mapped[datetime | None] = mapped_column()
     created_at: Mapped[datetime] = mapped_column(default=utcnow, index=True)
