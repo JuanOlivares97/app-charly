@@ -160,6 +160,7 @@ def sync_catalog(db: Session, odoo: OdooClient, with_images: bool = True) -> int
             prod.category_slug = cat.slug if cat else None
             prod.store_id = r["company_id"]
             prod.is_alcohol = bool((cat and cat.adults_only) or is_alcohol_path(r["category"]) or r["age_restricted"])
+            prod.in_stock = r.get("in_stock", True)  # el módulo de Odoo anterior a 1.7.0 no lo envía
             prod.odoo_write_date = r["write_date"]
             if r["has_image"] and (changed or not prod.image_path):
                 need_images.append(r["id"])
@@ -212,7 +213,8 @@ def sync_offers(db: Session, odoo: OdooClient, notify: bool = True) -> int:
         offer.weekdays = p.get("weekdays") or []
         offer.is_alcohol = any(is_alcohol_path(c) for c in p.get("category_paths", []))
         offer.raw = p
-        offer.active = offer_is_current(p) or (p.get("date_type") == "range" and bool(p.get("date_from")))
+        in_stock = p.get("in_stock", True)
+        offer.active = in_stock and (offer_is_current(p) or (p.get("date_type") == "range" and bool(p.get("date_from"))))
         img_pid = p.get("image_product_id")
         if img_pid and (is_new or not offer.image_path):
             prod = db.get(Product, img_pid)
@@ -228,7 +230,7 @@ def sync_offers(db: Session, odoo: OdooClient, notify: bool = True) -> int:
             need_art[p["id"]] = stamp
         db.add(offer)
         seen.add(p["id"])
-        if is_new and offer_is_current(p):
+        if is_new and in_stock and offer_is_current(p):
             new_offers.append(offer)
     if need_art:
         db.flush()

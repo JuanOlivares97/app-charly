@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, Float, Integer, String
+from sqlalchemy import JSON, Boolean, Float, Integer, String, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, utcnow
@@ -35,6 +35,8 @@ class Product(Base):
     category_slug: Mapped[str | None] = mapped_column(String(40), index=True)
     store_id: Mapped[int | None] = mapped_column(Integer, index=True)  # company_id
     is_alcohol: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Sin stock en la sala no se muestra. La fila se conserva: al reponerlo vuelve con su foto
+    in_stock: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     image_path: Mapped[str | None] = mapped_column(String(255))
     odoo_write_date: Mapped[str | None] = mapped_column(String(25))
     updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)

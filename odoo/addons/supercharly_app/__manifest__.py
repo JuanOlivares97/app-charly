@@ -22,9 +22,10 @@ Lo que la app de fidelización necesita dentro de Odoo:
 - Imagen propia de cada oferta para la app, con las medidas recomendadas.
 - Consultor de precios de la app: precio con IVA y promociones de hoy por código
   de barras, con la lógica del consultor de la sala (supercharly_price_checker).
+- Stock de la sala (sin galpón) para que la app no muestre productos ni ofertas agotados.
 - API (modelo sc.app.api) para el backend FastAPI, con el usuario técnico.
 """,
-    "version": "16.0.1.6.0",
+    "version": "16.0.1.7.0",
     "license": "LGPL-3",
     "author": "Super Charly",
     "category": "Sales/Point of Sale",

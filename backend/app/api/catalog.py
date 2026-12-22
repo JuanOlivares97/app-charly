@@ -48,7 +48,7 @@ def categories(customer: Customer = Depends(current_customer), db: Session = Dep
     q = select(AppCategory).where(AppCategory.active.is_(True)).order_by(AppCategory.sequence)
     if not customer.is_adult:
         q = q.where(AppCategory.adults_only.is_(False))
-    counts = dict(db.execute(select(Product.category_slug, func.count()).group_by(Product.category_slug)).all())
+    counts = dict(db.execute(select(Product.category_slug, func.count()).where(Product.in_stock.is_(True)).group_by(Product.category_slug)).all())
     return [{"slug": c.slug, "name": c.name, "subtitle": c.subtitle, "adults_only": c.adults_only,
              "product_count": counts.get(c.slug, 0)} for c in db.scalars(q).all()]
 
@@ -63,7 +63,7 @@ def products(
     customer: Customer = Depends(current_customer),
     db: Session = Depends(get_db),
 ):
-    stmt = select(Product).where(Product.category_slug.is_not(None))
+    stmt = select(Product).where(Product.category_slug.is_not(None), Product.in_stock.is_(True))
     if category:
         stmt = stmt.where(Product.category_slug == category)
     if store_id:
@@ -92,8 +92,8 @@ def offer_detail(offer_id: int, customer: Customer = Depends(current_customer), 
     o = db.get(Offer, offer_id)
     if not o or not o.active or (o.is_alcohol and not customer.is_adult):
         raise HTTPException(404, "Oferta no disponible")
-    ids = o.raw.get("product_ids", [])[:60]
-    prods = db.scalars(select(Product).where(Product.id.in_(ids))).all() if ids else []
+    ids = o.raw.get("product_ids", [])
+    prods = db.scalars(select(Product).where(Product.id.in_(ids), Product.in_stock.is_(True)).limit(60)).all() if ids else []
     if not customer.is_adult:
         prods = [p for p in prods if not p.is_alcohol]
     db.add(Event(customer_id=customer.id, type="view_offer", data={"offer_id": o.id}))

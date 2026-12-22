@@ -542,6 +542,43 @@ class ScAppApi(models.AbstractModel):
         coupon = template._sc_issue(partner)
         return {"id": coupon.id, "code": coupon.code, "expires_on": _date(coupon.expiration_date)}
 
+    # ------------------------------------------------------------------ stock
+    def _in_stock_ids(self, products, company):
+        """Ids de `products` que se muestran en la app por stock en ese local.
+
+        Cuenta lo que hay en la bodega de venta, sin el galpón (como la tienda en línea).
+        Los packs (kits) usan el stock de sus componentes, que es como lo calcula Odoo.
+        Lo que no lleva control de stock (servicios, consumibles) siempre está disponible.
+        """
+        tracked = products.filtered(lambda p: p.type == "product")
+        Warehouse = self.env["stock.warehouse"].sudo()
+        if hasattr(Warehouse, "_sc_sale_warehouse"):  # supercharly_stock
+            warehouse = Warehouse._sc_sale_warehouse(company)
+        else:
+            warehouse = Warehouse.search([("company_id", "=", company.id)], limit=1)
+        if not warehouse:
+            return set(products.ids)
+        located = tracked.with_company(company).with_context(location=warehouse.lot_stock_id.id)
+        return set((products - tracked).ids) | {p.id for p in located if p.qty_available > 0}
+
+    def _catalog_in_stock_ids(self, products):
+        """Cada producto según su empresa; uno compartido basta con que esté en un local de la app."""
+        result = set()
+        for company in products.company_id:
+            result |= self._in_stock_ids(products.filtered(lambda p, c=company: p.company_id == c), company)
+        shared = products.filtered(lambda p: not p.company_id)
+        if shared:
+            for company in self.env["res.company"].sudo().search([("x_app_show", "=", True)]):
+                result |= self._in_stock_ids(shared, company)
+        return result
+
+    @staticmethod
+    def _promotion_in_stock(data, in_stock):
+        """Una oferta se muestra si queda algún producto; con varios grupos (combo o recompensa), alguno de cada uno."""
+        needed = [g["product_ids"] for g in data["groups"]] or [data["product_ids"]]
+        needed.append(data["reward_product_ids"])
+        return all(any(pid in in_stock for pid in ids) for ids in needed if ids)
+
     # ------------------------------------------------------------------ catálogo
     @api.model
     def catalog(self, offset=0, limit=1000, category_prefixes=None):
@@ -559,6 +596,7 @@ class ScAppApi(models.AbstractModel):
         Product = self.env["product.product"].sudo().with_context(active_test=True, lang="es_CL")
         products = Product.search(domain, offset=int(offset), limit=int(limit), order="id")
         Order = self.env["pos.order"]
+        in_stock = self._catalog_in_stock_ids(products)
         return [{
             "id": p.id,
             "name": p.with_context(display_default_code=False).display_name,
@@ -570,6 +608,7 @@ class ScAppApi(models.AbstractModel):
             "is_tobacco": Order._sc_app_is_tobacco(p),
             "age_restricted": bool(p.product_tmpl_id["sc_age_restricted"]) if "sc_age_restricted" in p.product_tmpl_id._fields else False,
             "has_image": bool(p.image_128),
+            "in_stock": p.id in in_stock,
             "write_date": _dt(max(p.write_date, p.product_tmpl_id.write_date)),
         } for p in products]
 
@@ -595,15 +634,24 @@ class ScAppApi(models.AbstractModel):
         ])
         app_images = image_stamps(self.env, "sc.promotion", "x_app_image", promos.ids)
         result = []
-        for data, promo in zip(promos._pos_payload(), promos):
+        payloads = promos._pos_payload()
+        in_stock = {}  # empresa -> productos con stock de todas sus promociones
+        for company in promos.company_id:
+            ids = {pid for data, promo in zip(payloads, promos) if promo.company_id == company
+                   for pid in data["product_ids"] + data["reward_product_ids"]}
+            in_stock[company.id] = self._in_stock_ids(self.env["product.product"].sudo().browse(sorted(ids)), company)
+        for data, promo in zip(payloads, promos):
             if promo.date_type == "specific" and promo.date_specific and promo.date_specific < today:
                 continue
             company = promo.company_id
             products = self.env["product.product"].sudo().with_context(lang="es_CL").browse(data["product_ids"][:300])
+            available = in_stock[company.id]
             data.update({
                 "category_paths": sorted(set(products.mapped("categ_id.complete_name"))),
                 "has_tobacco": any(self.env["pos.order"]._sc_app_is_tobacco(p) for p in products),
-                "sample_products": [{"id": p.id, "name": p.with_context(display_default_code=False).display_name, "price": p.lst_price} for p in products[:5]],
+                "sample_products": [{"id": p.id, "name": p.with_context(display_default_code=False).display_name, "price": p.lst_price}
+                                    for p in products.filtered(lambda p, a=available: p.id in a)[:5]],
+                "in_stock": self._promotion_in_stock(data, available),
                 "company_id": company.id,
                 "store": company.x_app_store_name or company.name,
                 "write_date": _dt(promo.write_date),

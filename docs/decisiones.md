@@ -72,3 +72,15 @@ La app y el backend la siguen así:
 | Cambiar una misión publicada | Se puede cambiar título, textos, imagen, orden, término y límites. La meta, el premio y los clientes quedan fijos: se termina y se duplica |
 | Para después | Rachas, acciones dentro de la app, cupones o multiplicadores como premio, recordatorios y misiones pagadas por proveedores |
 | Ofertas | Con imagen propia (1080 × 1350 px) la tarjeta va sin texto. Las de alcohol mantienen la franja "+18 · Beber con moderación". Sin imagen, se ve la foto, el nombre y el precio |
+
+## Productos sin stock (22-dic-2026)
+
+| Tema | Decisión |
+|---|---|
+| Regla | Un producto con stock 0 o negativo no sale en el catálogo, las búsquedas ni los contadores de categorías, aunque se siga vendiendo en caja. Es estricta: el catálogo depende de que el inventario esté cuadrado |
+| Qué stock cuenta | Solo la bodega de venta del local, sin el galpón (como la tienda en línea). Los packs usan el stock de sus componentes |
+| Por local | Cada producto pertenece a un local y se mira el stock de ese local. Uno compartido se muestra si queda en alguno |
+| Sin control de stock | Servicios y consumibles se muestran siempre |
+| Ofertas | Se ocultan, sin aviso push, si ninguno de sus productos tiene stock; un combo, si un grupo completo no tiene. El detalle solo lista los que tienen |
+| Consultor de precios | No aplica la regla: siempre responde el precio, porque el cliente tiene el producto en la mano |
+| Cuándo cambia | En cada copia del catálogo (30 minutos, `SYNC_CATALOG_EVERY`), tanto al agotarse como al reponerse |
