@@ -25,7 +25,7 @@ export default function HomeScreen() {
 
   useEffect(() => {
     if (welcomePoints > 0) {
-      Alert.alert('¡Bienvenido a Súper Charly!', `Te regalamos ${clp(welcomePoints)} de saldo para tu próxima compra.`);
+      Alert.alert('¡Bienvenido a Charly Pay!', `Te regalamos ${clp(welcomePoints)} de saldo para tu próxima compra.`);
       clearWelcome();
     }
   }, [welcomePoints, clearWelcome]);

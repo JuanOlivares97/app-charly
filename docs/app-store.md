@@ -1,6 +1,6 @@
 # Publicar en la App Store
 
-Textos y respuestas para App Store Connect, según lo que hace la versión 1.2.0. Preparado el 21-dic-2026.
+Textos y respuestas para App Store Connect, según lo que hace la versión 1.3.0. Preparado el 21-dic-2026.
 Cada bloque de texto se copia tal cual en su campo.
 
 ## 1. Antes de enviar a revisión
@@ -24,7 +24,7 @@ salida es un modo invitado con ofertas y consultor de precios sin alcohol.
 | Campo | Valor |
 |---|---|
 | Plataforma | iOS |
-| Nombre (máx. 30) | Súper Charly |
+| Nombre (máx. 30) | Charly Pay |
 | Subtítulo (máx. 30) | Ahorra con Charly Points |
 | Idioma principal | Español (México), o Español (España) si no está |
 | Bundle ID | `cl.supercharly.app` |
@@ -38,7 +38,7 @@ salida es un modo invitado con ofertas y consultor de precios sin alcohol.
 | URL de marketing | https://supercharly.cl |
 | Política de privacidad | https://supercharly.cl/politica-de-privacidad |
 
-Si el nombre ya está tomado: `Súper Charly Chile`.
+Si el nombre ya está tomado: `Charly Pay Chile`.
 
 ## 3. Textos de la versión
 
@@ -51,7 +51,7 @@ Identifícate con tu QR en caja, suma Charly Points en cada compra y úsalos com
 ### Descripción (máx. 4000)
 
 ```text
-Súper Charly es la app de beneficios de los locales Súper Charly y Bomba de Charly, en Chorombo Alto, María Pinto.
+Charly Pay es la app de beneficios de los locales Súper Charly y Bomba de Charly, en Chorombo Alto, María Pinto.
 
 SUMA EN CADA COMPRA
 Muestra tu QR en la caja y sumas 1 Charly Point por cada $1.000 de compra. Cada punto vale $1 de descuento y sirve en los dos locales.
@@ -119,7 +119,7 @@ Respuestas para el cuestionario **App Privacy**, sacadas de lo que la app envía
 
 - Ubicación, contactos y salud: la app no los usa.
 - Historial de búsqueda: la app ya no tiene catálogo ni buscador de productos.
-- Datos de pago: la 1.2.0 no tiene pagos. La política ya menciona Mercado Pago, así que **si se agregan
+- Datos de pago: la 1.3.0 no tiene pagos. La política ya menciona Mercado Pago, así que **si se agregan
   pagos, hay que actualizar estas respuestas**.
 - Fallas y rendimiento: no hay ninguna herramienta que los recopile.
 
@@ -157,7 +157,7 @@ La cuenta de prueba necesita:
 
 ```text
 ABOUT THE APP
-Súper Charly is the loyalty app for two physical stores in María Pinto, Chile: Súper Charly (supermarket) and Bomba de Charly (liquor store). Both belong to the same family business and share one loyalty program, Charly Points. The app is in Spanish and is intended for customers in Chile.
+Charly Pay is the loyalty app for two physical stores in María Pinto, Chile: Súper Charly (supermarket) and Bomba de Charly (liquor store). Both belong to the same family business and share one loyalty program, Charly Points. The app is in Spanish and is intended for customers in Chile.
 
 SIGN-IN
 Please use the demo account provided. New accounts require a Chilean national ID number (RUT), which is how the stores identify customers in the loyalty program, and a 6-digit code sent by email.

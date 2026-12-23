@@ -134,7 +134,7 @@ def send_register_code(data: RegisterIn, db: Session = Depends(get_db)):
     first = data.name.strip().split(" ")[0]
     try:
         sent = send_mail(email, f"Tu código para crear tu cuenta: {code}",
-                  f"Hola {first}:\n\nTu código para crear tu cuenta en la app Súper Charly es {code}. "
+                  f"Hola {first}:\n\nTu código para crear tu cuenta en la app Charly Pay es {code}. "
                   f"Vence en {s.email_code_minutes} minutos.\n\n"
                   "Si no fuiste tú, ignora este correo: sin el código no se crea ninguna cuenta.\n\nSúper Charly")
     except Exception:

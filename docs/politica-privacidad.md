@@ -1,6 +1,6 @@
 # Política de privacidad y tratamiento de datos personales
 
-**Super Charly y La Bomba de Charly · Versión 3.1 · Vigente desde el [fecha de publicación]**
+**Super Charly y La Bomba de Charly · Versión 3.1 · Vigente desde el 24-12-2026**
 
 > Borrador para revisión de un abogado antes de publicar. Reemplaza la versión 3.0, publicada el 18-12-2026: se publica el mismo texto en ambos sitios y se enlaza desde la app.
 
@@ -14,7 +14,7 @@ Esta política cubre todos los lugares donde tratamos tus datos:
 
 - **Los locales:** el supermercado Super Charly y la botillería La Bomba de Charly, en Chorombo Alto, María Pinto.
 - **Los sitios web y tiendas en línea:** supercharly.cl y bomba.supercharly.cl.
-- **La app Super Charly** y su programa de beneficios Charly Points.
+- **La app Charly Pay** y su programa de beneficios Charly Points.
 
 No se aplica a sitios de terceros a los que enlazamos, como Instagram, WhatsApp, Google Maps o Mercado Pago. Cada uno tiene su propia política.
 
@@ -61,7 +61,7 @@ Para vender alcohol podemos pedirte tu cédula de identidad. Solo la revisamos: 
 | Datos técnicos del navegador y cookies necesarias | Mantener tu sesión y tu carro; distinguir personas de robots en los formularios (Google reCAPTCHA) | Necesarias para el servicio que pides |
 | Número de boleta y datos que ingresas en "Consulta tu boleta" | Mostrarte tu boleta | Tu solicitud |
 
-### 3.3 App Super Charly y Charly Points
+### 3.3 App Charly Pay y Charly Points
 
 | Datos | Para qué | Base legal |
 |---|---|---|
@@ -194,7 +194,7 @@ Los sitios usan solo cookies propias necesarias para funcionar (tu sesión y tu 
 Si la modificamos, publicaremos la nueva versión en ambos sitios con su fecha y te avisaremos en la app. Si el cambio requiere tu consentimiento, te lo pediremos de nuevo.
 
 **Historial de versiones**
-- 3.1 ([fecha]): se agregan los comentarios que envías desde la app y la imagen opcional; se quita el catálogo, que la app ya no tiene.
+- 3.1 (24-12-2026): se agregan los comentarios que envías desde la app y la imagen opcional; se quita el catálogo, que la app ya no tiene; la app pasa a llamarse Charly Pay.
 - 3.0 (18-12-2026): una sola política para los dos locales, los dos sitios y la app; se agregan la app Super Charly, Charly Points, Mercado Pago, ofertas personalizadas opcionales, cámaras de seguridad, cuenta corriente y concursos; nuevo correo privacidad@supercharly.cl.
 - 2.0 (20-10-2026): contenido completo según la Ley 21.719 y formulario de solicitudes.
 - 1.0 (octubre de 2026): primera publicación.

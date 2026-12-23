@@ -119,7 +119,7 @@ export function AnimatedSplash({ ready }: { ready: boolean }) {
       style={[StyleSheet.absoluteFill, s.root, { opacity: out }]}
       pointerEvents={ready && minDone ? 'none' : 'auto'}
       onLayout={() => SplashScreen.hideAsync().catch(() => {})}
-      accessibilityLabel="Súper Charly, cargando">
+      accessibilityLabel="Charly Pay, cargando">
       {/* Fondo: degradado radial que aparece sobre el azul plano del splash nativo */}
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: intro }]}>
         <Svg width={W} height={H}>

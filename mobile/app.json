@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Super Charly",
+    "name": "Charly Pay",
     "slug": "super-charly",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "supercharly",
@@ -56,7 +56,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Súper Charly usa la cámara solo para escanear códigos de productos y QR.",
+          "cameraPermission": "Charly Pay usa la cámara solo para escanear códigos de productos y QR.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -64,8 +64,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Súper Charly usa solo la imagen que elijas para enviarla con tu comentario.",
-          "cameraPermission": "Súper Charly usa la cámara solo para escanear códigos de productos y QR.",
+          "photosPermission": "Charly Pay usa solo la imagen que elijas para enviarla con tu comentario.",
+          "cameraPermission": "Charly Pay usa la cámara solo para escanear códigos de productos y QR.",
           "microphonePermission": false
         }
       ],

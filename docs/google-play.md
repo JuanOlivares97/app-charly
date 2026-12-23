@@ -1,13 +1,13 @@
 # Publicar en Google Play
 
-Textos y respuestas para Play Console, según lo que hace la versión 1.2.0. Preparado el 23-dic-2026.
+Textos y respuestas para Play Console, según lo que hace la versión 1.3.0. Preparado el 23-dic-2026.
 Cada bloque de texto se copia tal cual en su campo. Los de la App Store están en [app-store.md](app-store.md).
 
 ## 1. Ficha de la tienda
 
 | Campo | Valor |
 |---|---|
-| Nombre (máx. 30) | Súper Charly |
+| Nombre (máx. 30) | Charly Pay |
 | Idioma predeterminado | Español (Latinoamérica) |
 | Tipo y precio | Aplicación, gratis |
 | Categoría | Compras |
@@ -25,7 +25,7 @@ Suma Charly Points en cada compra y revisa ofertas, cupones, precios y boletas.
 ### Descripción completa (máx. 4000)
 
 ```text
-Súper Charly es la app de beneficios de los locales Súper Charly y Bomba de Charly, en Chorombo Alto, María Pinto.
+Charly Pay es la app de beneficios de los locales Súper Charly y Bomba de Charly, en Chorombo Alto, María Pinto.
 
 SUMA EN CADA COMPRA
 Muestra tu QR en la caja y sumas 1 Charly Point por cada $1.000 de compra. Cada punto vale $1 de descuento y sirve en los dos locales.
@@ -129,7 +129,7 @@ exigencias de Google por menores. Con la restricción activada, los clientes de 
 | ID de dispositivo u otros | Identificador para notificaciones | No | Funciones de la app, marketing (si acepta) |
 
 No se marcan ubicación, contactos, mensajes, audio, archivos, salud, historial de búsqueda, datos de pago ni fallas. La
-1.2.0 no tiene pagos: **si se agregan, hay que actualizar estas respuestas**.
+1.3.0 no tiene pagos: **si se agregan, hay que actualizar estas respuestas**.
 
 ## 4. Subir la versión
 
@@ -141,7 +141,7 @@ No se marcan ubicación, contactos, mensajes, audio, archivos, salud, historial 
 Notas de la versión (máx. 500):
 
 ```text
-Primera versión de la app Súper Charly: suma Charly Points con tu QR, revisa ofertas, cupones, precios, compras y boletas.
+Primera versión de la app Charly Pay: suma Charly Points con tu QR, revisa ofertas, cupones, precios, compras y boletas.
 ```
 
 ## Fuentes
