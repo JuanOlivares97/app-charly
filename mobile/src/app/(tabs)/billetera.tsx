@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AccountAvatar } from '@/components/account-drawer';
+import { AccountActions } from '@/components/account-drawer';
 import { Card, ErrorBox, Loading, Screen, T } from '@/components/ui';
 import { type Wallet } from '@/lib/api';
 import { clp, longDate, shortDate, signedClp } from '@/lib/format';
@@ -21,7 +21,7 @@ export default function WalletScreen() {
         <View style={[s.header, { paddingTop: insets.top + 18 }]}>
           <View style={s.titleRow}>
             <Text style={s.title}>Mi billetera</Text>
-            <AccountAvatar />
+            <AccountActions />
           </View>
           <Text style={s.label}>Saldo disponible</Text>
           <Text style={s.balance}>{data ? clp(data.balance) : '…'}</Text>

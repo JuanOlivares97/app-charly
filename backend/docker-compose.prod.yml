@@ -19,6 +19,7 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-Súper Charly <no-reply@supercharly.cl>}
+      FEEDBACK_EMAIL: ${FEEDBACK_EMAIL:-}
       PUSH_DRY_RUN: ${PUSH_DRY_RUN:-false}
       EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
       MEDIA_DIR: /app/media

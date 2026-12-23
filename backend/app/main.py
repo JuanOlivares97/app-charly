@@ -7,7 +7,20 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import admin, auth, banners, catalog, engagement, health, me, missions, price_check, purchases, wallet
+from app.api import (
+    admin,
+    auth,
+    banners,
+    catalog,
+    engagement,
+    feedback,
+    health,
+    me,
+    missions,
+    price_check,
+    purchases,
+    wallet,
+)
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.odoo.client import get_odoo
@@ -70,5 +83,5 @@ settings.media_dir.mkdir(parents=True, exist_ok=True)
 mimetypes.add_type("image/webp", ".webp")  # la imagen python:3.12-slim no lo trae
 app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
 
-for module in (health, auth, me, wallet, purchases, banners, missions, price_check, catalog, engagement, admin):
+for module in (health, auth, me, wallet, purchases, banners, missions, price_check, catalog, engagement, feedback, admin):
     app.include_router(module.router)

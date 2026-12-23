@@ -15,6 +15,15 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6850273486",
+        "appName": "Súper Charly",
+        "companyName": "Súper Charly",
+        "language": "es-MX",
+        "sku": "supercharly-app",
+        "appleTeamId": "WF7GC2TNXA"
+      }
+    }
   }
 }

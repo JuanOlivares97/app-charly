@@ -6,7 +6,7 @@ import { colors, fonts } from '@/lib/theme';
 // El texto que vale es el del sitio: si cambia allá, revisar este resumen.
 const SECTIONS = [
   ['Programa de beneficios', 'Sumas Charly Points en cada compra en Súper Charly y Bomba de Charly al identificarte en caja. El saldo se usa como descuento, no se canjea por dinero y vence tras 6 meses sin movimientos.'],
-  ['Qué datos usamos', 'RUT, nombre, fecha de nacimiento, teléfono, correo, tus compras identificadas y el identificador de tu teléfono para las notificaciones. Los usamos para tu cuenta, tu saldo, tus cupones, el descuento Super Cliente y tus boletas. La app no usa tu ubicación ni tus contactos; la cámara solo sirve para escanear.'],
+  ['Qué datos usamos', 'RUT, nombre, fecha de nacimiento, teléfono, correo, tus compras identificadas y el identificador de tu teléfono para las notificaciones. Los usamos para tu cuenta, tu saldo, tus cupones, el descuento Super Cliente y tus boletas. La app no usa tu ubicación ni tus contactos; la cámara solo sirve para escanear. Si nos envías un comentario, guardamos el texto y la imagen que elijas adjuntar.'],
   ['Ofertas, solo si aceptas', 'Las notificaciones y los correos de ofertas se aceptan o rechazan por separado, cuando quieras, en Cuenta > Notificaciones. Rechazarlos no te quita ningún beneficio.'],
   ['Edad', `Para crear una cuenta debes tener al menos ${MIN_AGE} años. Los menores de 18 no ven alcohol en la app. El tabaco no aparece ni suma puntos.`],
   ['Eliminar tu cuenta', 'Puedes eliminarla en Cuenta > Mis datos. Pierdes tu saldo y el descuento Super Cliente, y borramos tus datos de la app. Las boletas de tus compras se guardan porque la ley lo exige.'],

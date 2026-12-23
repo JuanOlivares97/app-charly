@@ -21,6 +21,7 @@ class FakeOdoo:
         self.missions = []  # definiciones que entrega Odoo
         self.progress = {}  # partner -> avance
         self.moves = []
+        self.feedback = []  # (cliente, comentario)
         self.promotions = []
         # 45 compras del primer cliente (ids 1..45); la 7 es de otro cliente
         self.orders = {i: 100 for i in range(1, 46)}
@@ -103,6 +104,9 @@ class FakeOdoo:
             Image.new("RGB", (227, 600), "white").save(buf, "PDF")
             return {"filename": f"Boleta Electrónica {1000 + oid}.pdf", "pdf": base64.b64encode(buf.getvalue()).decode(),
                     "document": {"type": "Boleta Electrónica", "sii_code": 39, "folio": 1000 + oid, "has_pdf": True}}
+        if method == "feedback":
+            self.feedback.append(args)
+            return {"id": len(self.feedback)}
         if method == "unregister":
             self.unregistered.append(args[0])
             self.points[args[0]] = 0  # el saldo se pierde

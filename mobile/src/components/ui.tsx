@@ -1,14 +1,14 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput,
   View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AccountAvatar } from '@/components/account-drawer';
+import { AccountActions } from '@/components/account-drawer';
 import { OFFER_RATIO } from '@/lib/image-sizes';
 import { colors, fonts, radius } from '@/lib/theme';
 
@@ -42,7 +42,7 @@ export function Header({
         ) : (
           <View />
         )}
-        {account ? <AccountAvatar /> : null}
+        {account ? <AccountActions /> : null}
       </View>
       {title ? <Text style={styles.headerTitle}>{title}</Text> : null}
       {subtitle ? <Text style={styles.headerSubtitle}>{subtitle}</Text> : null}
@@ -58,6 +58,7 @@ export function Screen({
     <View style={styles.screen}>
       {header}
       <ScrollView
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={[styles.content, contentStyle]}
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined}
         keyboardShouldPersistTaps="handled">
@@ -110,13 +111,21 @@ const buttonVariants = {
   ghost: { box: { borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }, text: { color: colors.primary } },
 };
 
-export function Field({ label, hint, error, ...props }: TextInputProps & { label: string; hint?: string; error?: string | null }) {
+/**
+ * `uncontrolled`: `value` solo se usa como texto inicial. Úsalo en correo y contraseña: iOS redibuja la barra
+ * "Contraseñas" del teclado (parpadeo) cuando React reescribe el texto en cada letra (facebook/react-native#39411).
+ */
+export function Field({ label, hint, error, uncontrolled, value, ...props }: TextInputProps & {
+  label: string; hint?: string; error?: string | null; uncontrolled?: boolean;
+}) {
+  const [initialValue] = useState(value);
   return (
     <View style={{ marginBottom: 14 }}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
         placeholderTextColor="#8A8FA8"
         style={[styles.input, error ? { borderColor: colors.danger } : null]}
+        {...(uncontrolled ? { defaultValue: initialValue } : { value })}
         {...props}
       />
       {error ? <Text style={styles.fieldError}>{error}</Text> : hint ? <Text style={styles.hint}>{hint}</Text> : null}
@@ -209,14 +218,6 @@ export function Loading() {
   return <ActivityIndicator color={colors.primary} style={{ marginVertical: 30 }} />;
 }
 
-export function Badge18() {
-  return (
-    <View style={styles.badge18}>
-      <Text style={styles.badge18Text}>+18</Text>
-    </View>
-  );
-}
-
 export const styles = StyleSheet.create({
   text: { fontFamily: fonts.regular, color: colors.text, fontSize: 15 },
   screen: { flex: 1, backgroundColor: colors.bg },
@@ -259,6 +260,4 @@ export const styles = StyleSheet.create({
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 },
   sectionTitle: { fontFamily: fonts.heavy, fontSize: 19, color: colors.text },
   link: { fontFamily: fonts.heavy, fontSize: 14, color: colors.primary, textDecorationLine: 'underline' },
-  badge18: { backgroundColor: colors.primaryDark, borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2 },
-  badge18Text: { fontFamily: fonts.heavy, color: colors.white, fontSize: 11 },
 });

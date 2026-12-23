@@ -91,7 +91,7 @@ export default function PriceCheckerScreen() {
 
   const granted = permission?.granted;
   return (
-    <Screen header={<Header back title="Consultor de precios" subtitle="Escanea el código de barras de un producto" />}>
+    <Screen header={<Header title="Consultor de precios" subtitle="Escanea el código de barras de un producto" />}>
       <View style={s.cameraBox}>
         {granted ? (
           <>

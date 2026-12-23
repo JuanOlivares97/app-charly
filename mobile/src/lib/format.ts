@@ -17,11 +17,19 @@ export function signedClp(amount: number): string {
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
 
-/** "2026-12-11 14:03:00" (UTC de Odoo) o "2026-12-11" -> "11 dic" */
+/**
+ * Fecha y hora en UTC, en hora local. Acepta la de Odoo ("2026-12-11 18:03:00") y la del backend, que ya trae
+ * su zona ("2026-12-11T18:03:00.123456+00:00"): solo se agrega la Z si falta.
+ */
+function parseUtc(value: string): Date {
+  const iso = value.replace(' ', 'T').replace(/(\.\d{3})\d+/, '$1');
+  return new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(iso) ? iso : iso + 'Z');
+}
+
+/** "2026-12-11 14:03:00" (UTC) o "2026-12-11" -> "11 dic" */
 export function shortDate(value: string | null | undefined): string {
   if (!value) return '';
-  const iso = value.length > 10 ? value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z') : value + 'T12:00:00';
-  const d = new Date(iso);
+  const d = value.length > 10 ? parseUtc(value) : new Date(value + 'T12:00:00');
   return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
@@ -72,21 +80,16 @@ export function maskBirthdate(raw: string): string {
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
 }
 
-/** Fecha y hora de Odoo (UTC, "2026-12-11 18:03:00") en hora local. */
-function fromOdoo(value: string): Date {
-  return new Date(value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z'));
-}
-
 /** "2026-12-11 18:03:00" -> "diciembre 2026" (para agrupar por mes) */
 export function monthLabel(value: string): string {
-  const d = fromOdoo(value);
+  const d = parseUtc(value);
   return `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 /** "2026-12-11 18:03:00" -> "11 dic 2026 · 15:03" */
 export function dateTime(value: string | null | undefined): string {
   if (!value) return '';
-  const d = fromOdoo(value);
+  const d = parseUtc(value);
   const hh = String(d.getHours()).padStart(2, '0');
   const mm = String(d.getMinutes()).padStart(2, '0');
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · ${hh}:${mm}`;

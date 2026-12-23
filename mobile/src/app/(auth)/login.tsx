@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Field, T, logoWhite } from '@/components/ui';
@@ -30,8 +30,8 @@ export default function LoginScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.primary }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+    <View style={{ flex: 1, backgroundColor: colors.primary }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
         <View style={[s.top, { paddingTop: insets.top + 40 }]}>
           <Image source={logoWhite} style={s.logo} contentFit="contain" accessibilityLabel="Súper Charly" />
           <Text style={s.tagline}>Tu saldo y tus ofertas en Súper Charly y Bomba de Charly</Text>
@@ -39,9 +39,9 @@ export default function LoginScreen() {
         <View style={[s.sheet, { paddingBottom: insets.bottom + 24 }]}>
           <Text style={s.title}>Ingresa a tu cuenta</Text>
           <Field label="Correo" placeholder="camila@correo.cl" keyboardType="email-address" autoCapitalize="none"
-            autoComplete="email" value={email} onChangeText={setEmail} />
-          <Field label="Contraseña" placeholder="Tu contraseña" secureTextEntry autoComplete="password"
-            value={password} onChangeText={setPassword} onSubmitEditing={submit} />
+            autoCorrect={false} autoComplete="email" textContentType="username" uncontrolled value={email} onChangeText={setEmail} />
+          <Field label="Contraseña" placeholder="Tu contraseña" secureTextEntry autoComplete="current-password"
+            uncontrolled value={password} onChangeText={setPassword} onSubmitEditing={submit} />
           <Link href="/recuperar" asChild>
             <Pressable style={{ alignSelf: 'flex-end', marginBottom: 16 }}>
               <Text style={s.link}>¿Olvidaste tu contraseña?</Text>
@@ -58,7 +58,7 @@ export default function LoginScreen() {
           <T style={s.help}>¿Necesitas ayuda? En caja te ayudan a crear tu cuenta.</T>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

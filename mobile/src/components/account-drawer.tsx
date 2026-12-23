@@ -1,4 +1,4 @@
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { router, type Href } from 'expo-router';
@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api, type AppNotification } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { openSupport } from '@/lib/support';
 import { colors, fonts, radius } from '@/lib/theme';
 
 export const notificationsKey = ['notifications'] as const;
@@ -50,7 +51,7 @@ function Item({ icon, label, onPress, count }: { icon: IconName; label: string; 
 
 /**
  * Menú de la cuenta que entra desde la derecha. Se abre con el círculo del encabezado
- * (`AccountAvatar`) desde cualquier pestaña.
+ * (`AccountActions`) desde cualquier pestaña.
  */
 export function AccountDrawerProvider({ children }: { children: ReactNode }) {
   const { profile, logout } = useAuth();
@@ -125,6 +126,7 @@ export function AccountDrawerProvider({ children }: { children: ReactNode }) {
                 <Item icon="sliders" label="Preferencias de avisos" onPress={() => go('/cuenta/notificaciones')} />
                 <Item icon="map-pin" label="Locales" onPress={() => go('/cuenta/locales')} />
                 <Item icon="file-text" label="Términos y privacidad" onPress={() => go('/cuenta/terminos')} />
+                <Item icon="message-square" label="Comentarios y reclamos" onPress={() => go('/cuenta/comentarios')} />
                 <Item icon="help-circle" label="Ayuda" onPress={() => go('/cuenta/ayuda')} />
                 <Pressable onPress={() => close(() => logout())} style={s.logout} accessibilityRole="button">
                   <Feather name="log-out" size={18} color={colors.danger} />
@@ -141,7 +143,7 @@ export function AccountDrawerProvider({ children }: { children: ReactNode }) {
 }
 
 /** Círculo con la inicial del cliente, arriba a la derecha. Punto rojo si hay notificaciones sin leer. */
-export function AccountAvatar() {
+function AccountAvatar() {
   const { profile } = useAuth();
   const { open } = useAccountDrawer();
   const notifications = useNotifications(Boolean(profile));
@@ -154,6 +156,25 @@ export function AccountAvatar() {
       </View>
       {unread ? <View style={s.dot} /> : null}
     </Pressable>
+  );
+}
+
+/** Acciones del encabezado: soporte por WhatsApp y, a su derecha, el círculo de la cuenta. */
+export function AccountActions() {
+  const { profile } = useAuth();
+  if (!profile) return null;
+  return (
+    <View style={s.actions}>
+      <Pressable
+        onPress={openSupport}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
+        accessibilityRole="button"
+        accessibilityLabel="Soporte por WhatsApp"
+        style={({ pressed }) => [s.support, pressed && { opacity: 0.8 }]}>
+        <MaterialCommunityIcons name="whatsapp" size={25} color={colors.white} />
+      </Pressable>
+      <AccountAvatar />
+    </View>
   );
 }
 
@@ -182,6 +203,11 @@ const s = StyleSheet.create({
   logout: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingVertical: 16 },
   logoutText: { fontFamily: fonts.heavy, fontSize: 15, color: colors.danger },
   version: { textAlign: 'center', fontFamily: fonts.regular, fontSize: 12.5, color: colors.textMuted, paddingTop: 10 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  support: {
+    width: 42, height: 42, borderRadius: 21, backgroundColor: colors.success, borderWidth: 2, borderColor: colors.white,
+    alignItems: 'center', justifyContent: 'center',
+  },
   avatar: {
     width: 42, height: 42, borderRadius: 21, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.white,
     alignItems: 'center', justifyContent: 'center',

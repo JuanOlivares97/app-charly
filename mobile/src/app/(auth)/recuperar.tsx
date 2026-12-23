@@ -39,8 +39,8 @@ export default function RecoverScreen() {
       {step === 'code' && (
         <View>
           <T style={{ marginBottom: 14, color: colors.textMuted }}>Si {email} tiene cuenta, te llegó un código de 6 dígitos. Vence en 15 minutos.</T>
-          <Field label="Código" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} placeholder="123456" />
-          <Field label="Nueva contraseña" value={password} onChangeText={setPassword} secureTextEntry placeholder="Mínimo 8 caracteres" />
+          <Field label="Código" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" placeholder="123456" />
+          <Field label="Nueva contraseña" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" uncontrolled placeholder="Mínimo 8 caracteres" />
           <Button title="Cambiar contraseña" loading={loading} onPress={() => run(async () => {
             await api('/auth/password/reset', { method: 'POST', body: { email: email.trim(), code, new_password: password }, auth: false });
             setStep('done');

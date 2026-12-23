@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sc_app_feedback_tree" model="ir.ui.view">
+        <field name="name">sc.app.feedback.tree</field>
+        <field name="model">sc.app.feedback</field>
+        <field name="arch" type="xml">
+            <tree create="false" decoration-bf="state == 'new'" decoration-muted="state == 'done'">
+                <field name="date"/>
+                <field name="kind" widget="badge" decoration-success="kind == 'felicitacion'"
+                       decoration-danger="kind == 'reclamo'" decoration-info="kind == 'sugerencia'"
+                       decoration-warning="kind == 'error_app'"/>
+                <field name="partner_id"/>
+                <field name="message"/>
+                <field name="platform" optional="hide"/>
+                <field name="app_version" optional="hide"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_sc_app_feedback_form" model="ir.ui.view">
+        <field name="name">sc.app.feedback.form</field>
+        <field name="model">sc.app.feedback</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header><field name="state" widget="statusbar" options="{'clickable': '1'}"/></header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="kind"/></h1></div>
+                    <group>
+                        <group string="Cliente">
+                            <field name="partner_id"/>
+                            <field name="partner_email" widget="email"/>
+                            <field name="partner_phone" widget="phone"/>
+                        </group>
+                        <group string="Envío">
+                            <field name="date"/>
+                            <field name="platform"/>
+                            <field name="app_version"/>
+                        </group>
+                    </group>
+                    <group string="Mensaje"><field name="message" nolabel="1" colspan="2"/></group>
+                    <group string="Imagen" attrs="{'invisible': [('image', '=', False)]}">
+                        <field name="image" widget="image" nolabel="1" colspan="2" options="{'size': [0, 600]}"/>
+                    </group>
+                    <group string="Notas internas">
+                        <field name="note" nolabel="1" colspan="2" placeholder="Qué se hizo o se respondió. El cliente no lo ve."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_sc_app_feedback_search" model="ir.ui.view">
+        <field name="name">sc.app.feedback.search</field>
+        <field name="model">sc.app.feedback</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="message"/>
+                <field name="partner_id"/>
+                <filter name="pending" string="Pendientes" domain="[('state', '!=', 'done')]"/>
+                <separator/>
+                <filter name="praise" string="Felicitaciones" domain="[('kind', '=', 'felicitacion')]"/>
+                <filter name="complaint" string="Reclamos" domain="[('kind', '=', 'reclamo')]"/>
+                <filter name="suggestion" string="Sugerencias" domain="[('kind', '=', 'sugerencia')]"/>
+                <filter name="bug" string="Errores de la app" domain="[('kind', '=', 'error_app')]"/>
+                <group expand="0" string="Agrupar">
+                    <filter name="g_kind" string="Tipo" context="{'group_by': 'kind'}"/>
+                    <filter name="g_state" string="Estado" context="{'group_by': 'state'}"/>
+                    <filter name="g_month" string="Mes" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sc_app_feedback" model="ir.actions.act_window">
+        <field name="name">Comentarios de clientes</field>
+        <field name="res_model">sc.app.feedback</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_pending': 1}</field>
+    </record>
+    <menuitem id="menu_sc_app_feedback" name="Comentarios" parent="menu_sc_app_root"
+              action="action_sc_app_feedback" sequence="20"/>
+</odoo>

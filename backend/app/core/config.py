@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     mail_from: str = "Súper Charly <no-reply@supercharly.cl>"
 
+    # Comentarios desde la app: a quién se avisa (vacío = solo quedan en Odoo) y tope por cliente
+    feedback_email: str = ""
+    feedback_max_per_hour: int = 5
+
     # Expo Push: el access token es opcional (solo si se activa "enhanced security" en Expo)
     expo_push_url: str = "https://exp.host/--/api/v2/push/send"
     expo_access_token: str = ""
@@ -49,7 +53,7 @@ class Settings(BaseSettings):
 
     # Política de privacidad (supercharly.cl/politica-de-privacidad): versión aceptada al
     # registrarse y edad mínima para crear una cuenta.
-    terms_version: str = "3.0"
+    terms_version: str = "3.1"
     min_age_years: int = 14
 
     # Verificación del correo al registrarse (código de 6 dígitos)

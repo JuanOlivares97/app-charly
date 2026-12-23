@@ -1,4 +1,4 @@
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,14 +6,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScannerButton } from '@/components/scanner-button';
 import { colors, fonts } from '@/lib/theme';
 
-type IconName = keyof typeof Feather.glyphMap;
+type IconName = keyof typeof Feather.glyphMap | 'barcode-scan';
 
 function icon(name: IconName) {
   function TabIcon({ color, focused }: { color: import('react-native').ColorValue; focused: boolean }) {
     return (
       <View style={{ alignItems: 'center' }}>
         <View style={{ position: 'absolute', top: -9, width: 30, height: 3, borderRadius: 2, backgroundColor: focused ? colors.accent : 'transparent' }} />
-        <Feather name={name} size={22} color={color as string} />
+        {name === 'barcode-scan'
+          ? <MaterialCommunityIcons name={name} size={22} color={color as string} />
+          : <Feather name={name} size={22} color={color as string} />}
       </View>
     );
   }
@@ -39,7 +41,7 @@ export default function TabsLayout() {
         listeners={{ tabPress: (e) => e.preventDefault() }}
       />
       <Tabs.Screen name="billetera" options={{ title: 'Billetera', tabBarIcon: icon('credit-card') }} />
-      <Tabs.Screen name="catalogo" options={{ title: 'Catálogo', tabBarIcon: icon('grid') }} />
+      <Tabs.Screen name="consultor" options={{ title: 'Precios', tabBarIcon: icon('barcode-scan') }} />
     </Tabs>
   );
 }

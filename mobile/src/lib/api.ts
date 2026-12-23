@@ -169,7 +169,6 @@ export type Offer = {
   warning: string | null;
 };
 export type Product = { id: number; name: string; price: number; image_url: string | null; is_alcohol: boolean; store_id: number | null };
-export type Category = { slug: string; name: string; subtitle: string | null; adults_only: boolean; product_count: number };
 export type CouponTemplate = { id: number; name: string; description: string | null; points_cost: number; stores: string; adults_only: boolean };
 export type MyCoupon = { id: number; code: string; expires_on: string | null; name: string; template: CouponTemplate | null };
 export type Store = { id: number; name: string; street: string | null; phone: string | null; hours: string | null; kind: 'super' | 'bomba' };

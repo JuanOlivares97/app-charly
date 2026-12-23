@@ -207,7 +207,28 @@ class ScAppApi(models.AbstractModel):
         partner.write({"x_app_registered": False, "x_app_customer_code": False, "x_birthdate": False})
         for company in self.env["res.company"].sudo().search([]):
             partner.with_company(company).write({"barcode": False})
+        self.env["sc.app.feedback"]._sc_forget_partner(partner)
         return True
+
+    # ------------------------------------------------------------------ comentarios
+    @api.model
+    def feedback(self, partner_id, vals):
+        """Guarda un comentario del cliente. vals: kind, message, image (base64), platform, app_version."""
+        self._check()
+        partner = self._partner(partner_id)
+        Feedback = self.env["sc.app.feedback"].sudo()
+        message = (vals.get("message") or "").strip()
+        if vals.get("kind") not in dict(Feedback._fields["kind"].selection) or not message:
+            raise UserError(_("Elige el tipo de comentario y escribe un mensaje."))
+        feedback = Feedback.create({
+            "partner_id": partner.id,
+            "kind": vals["kind"],
+            "message": message,
+            "image": vals.get("image") or False,
+            "platform": vals.get("platform") or False,
+            "app_version": vals.get("app_version") or False,
+        })
+        return {"id": feedback.id}
 
     # ------------------------------------------------------------------ billetera
     @api.model

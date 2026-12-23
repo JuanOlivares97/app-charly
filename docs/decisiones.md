@@ -84,3 +84,22 @@ La app y el backend la siguen así:
 | Ofertas | Se ocultan, sin aviso push, si ninguno de sus productos tiene stock; un combo, si un grupo completo no tiene. El detalle solo lista los que tienen |
 | Consultor de precios | No aplica la regla: siempre responde el precio, porque el cliente tiene el producto en la mano |
 | Cuándo cambia | En cada copia del catálogo (30 minutos, `SYNC_CATALOG_EVERY`), tanto al agotarse como al reponerse |
+
+## Comentarios desde la app (23-dic-2026)
+
+| Tema | Decisión |
+|---|---|
+| Qué es | Libro de felicitaciones, reclamos, sugerencias y errores de la app. En la app: menú de la cuenta > Comentarios y reclamos |
+| Dónde se leen | Odoo, App Charly Pay > Comentarios (módulo 16.0.1.8.0), con estado Nuevo, En revisión o Resuelto y notas internas. Además llega un correo a `FEEDBACK_EMAIL`; al responderlo se le escribe al cliente |
+| Imagen | Solo en errores de la app. Se pide, pero se puede enviar sin ella. El backend la achica a 1600 px y le quita los metadatos |
+| Límite | 5 por hora por cliente (`FEEDBACK_MAX_PER_HOUR`) |
+| Al eliminar la cuenta | El comentario queda sin cliente ni imagen. Los reclamos no cambian, porque la política los guarda 3 años desde que se cierran |
+| Orden para publicar | Primero el módulo de Odoo, después el backend y al final la app |
+
+## Sin catálogo en la app (23-dic-2026)
+
+| Tema | Decisión |
+|---|---|
+| Qué cambia | La app ya no tiene catálogo, categorías ni buscador de productos. Esa pestaña ahora es "Precios" y abre directo el consultor de precios |
+| Backend | Sigue copiando los productos desde Odoo, porque las ofertas los usan y el consultor toma de ahí las fotos. `/catalog/categories` y `/catalog/products` quedan solo para las versiones de prueba ya instaladas; se pueden quitar cuando nadie las use |
+| Productos sin stock | La regla del 22-dic-2026 sigue valiendo para las ofertas |

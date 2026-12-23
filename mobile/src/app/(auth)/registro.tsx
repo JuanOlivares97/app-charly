@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Field, T, logoColor } from '@/components/ui';
@@ -26,7 +26,7 @@ export default function RegisterScreen() {
   const insets = useSafeAreaInsets();
   const [f, setF] = useState({ rut: '', name: '', birth: '', phone: '', email: '', password: '' });
   const [terms, setTerms] = useState(false);
-  const [pushOffers, setPushOffers] = useState(true);
+  const [pushOffers, setPushOffers] = useState(false);
   const [emailMkt, setEmailMkt] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -110,8 +110,9 @@ export default function RegisterScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={[s.content, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 30 }]} keyboardShouldPersistTaps="handled">
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView automaticallyAdjustKeyboardInsets
+        contentContainerStyle={[s.content, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 30 }]} keyboardShouldPersistTaps="handled">
         <Image source={logoColor} style={s.logo} contentFit="contain" accessibilityLabel="Súper Charly" />
         <Text style={s.title}>Crea tu cuenta</Text>
         {step === 'code' ? (
@@ -142,12 +143,13 @@ export default function RegisterScreen() {
             <Field label="Fecha de nacimiento" placeholder="dd/mm/aaaa" value={f.birth} keyboardType="number-pad"
               onChangeText={(v) => set('birth')(maskBirthdate(v))} error={errors.birth}
               hint={`Obligatoria. Debes tener al menos ${MIN_AGE} años; los menores de 18 no ven alcohol.`} />
-            <Field label="Teléfono" placeholder="+56 9 1234 5678" value={f.phone} onChangeText={set('phone')}
+            <Field label="Teléfono (opcional)" placeholder="+56 9 1234 5678" value={f.phone} onChangeText={set('phone')}
               keyboardType="phone-pad" autoComplete="tel" />
             <Field label="Correo" placeholder="camila@correo.cl" value={f.email} onChangeText={set('email')}
-              keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={errors.email} />
+              keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email"
+              textContentType="username" uncontrolled error={errors.email} />
             <Field label="Contraseña" placeholder="Mínimo 8 caracteres" value={f.password} onChangeText={set('password')}
-              secureTextEntry autoComplete="new-password" error={errors.password} />
+              secureTextEntry autoComplete="new-password" uncontrolled error={errors.password} />
             <Check value={terms} onChange={setTerms}>
               Acepto los{' '}
               <Text style={s.link} onPress={() => openLegal(TERMS_URL)}>términos y condiciones</Text>
@@ -167,7 +169,7 @@ export default function RegisterScreen() {
           </>
         )}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

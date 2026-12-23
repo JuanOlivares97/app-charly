@@ -13,7 +13,7 @@ Orden: primero lo que puede botar el proyecto (la billetera en Odoo), después e
 
 ## Alcance v1
 
-Cuenta, identificación en caja con QR, puntos ($1 por cada $1.000), cupones, ofertas y catálogo,
+Cuenta, identificación en caja con QR, puntos ($1 por cada $1.000), cupones, ofertas y consultor de precios,
 **notificaciones push** (ofertas y cupones por vencer) y datos del local.
 
 ## Después de v1
@@ -25,4 +25,4 @@ El código de v1 deja listas las bases para campañas: ver [marketing.md](market
 ## Pendiente fuera del código
 
 - Confirmar con un abogado las reglas de alcohol (Ley 21.363) y tabaco (Ley 19.419).
-- Cargar fotos en Odoo para las seis categorías del catálogo inicial.
+- Cargar fotos en Odoo para los productos que más se consultan y los de las ofertas.
