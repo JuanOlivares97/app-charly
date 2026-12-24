@@ -69,6 +69,9 @@ COMPRA INFORMADO
 TUS COMPRAS Y BOLETAS
 Revisa las compras que hiciste identificándote en caja, con su detalle y su boleta cuando esté disponible.
 
+TE ESCUCHAMOS
+Envía felicitaciones, reclamos, sugerencias o errores de la app desde tu cuenta.
+
 TÚ DECIDES
 Elige si quieres recibir ofertas por notificación o por correo. Puedes cambiarlo cuando quieras y eliminar tu cuenta desde la misma app.
 
@@ -127,7 +130,7 @@ Respuestas para el cuestionario **App Privacy**, sacadas de lo que la app envía
 
 | Pregunta | Respuesta |
 |---|---|
-| Referencias a alcohol, tabaco o drogas | **Infrequent**: hay ofertas y productos con alcohol, solo para mayores de 18 y con advertencia |
+| Referencias a alcohol, tabaco o drogas | **Frequent**: Bomba de Charly es una botillería y sus ofertas con alcohol son permanentes; solo se muestran a mayores de 18 y con advertencia |
 | Violencia, sexo, lenguaje, terror, temas médicos | None |
 | Apuestas, apuestas simuladas, cajas de botín | None |
 | Concursos | None: las misiones dan un premio fijo por cumplir la meta, sin azar ni competencia |
@@ -136,8 +139,7 @@ Respuestas para el cuestionario **App Privacy**, sacadas de lo que la app envía
 | Controles parentales | No |
 | Verificación de edad (Age Assurance) | Leer la definición al responder: la app pide la fecha de nacimiento, pero no la comprueba con un documento |
 
-Con "Infrequent" debería quedar en **13+**. Si las ofertas de alcohol pasan a ser una parte importante de
-lo que muestra la app, corresponde "Frequent", que la deja en 18+.
+Con estas respuestas App Store Connect calculó **18+** (guardado el 23-12-2026).
 
 ## 6. Cifrado
 
