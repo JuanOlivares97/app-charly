@@ -41,6 +41,7 @@ npx expo start
 
 ## Documentos
 
+- [Registro de cambios por versión](CHANGELOG.md)
 - [Probar todo en local](docs/probar-en-local.md)
 - [Plan hasta febrero 2027](docs/plan.md)
 - [Decisiones tomadas](docs/decisiones.md)

@@ -23,6 +23,10 @@ class FakeOdoo:
         self.moves = []
         self.feedback = []  # (cliente, comentario)
         self.promotions = []
+        self.pushes = []  # escritas en Odoo, por enviar
+        self.push_results = []  # (id, resultados, terminada)
+        self.news = {"missions": [], "coupons": []}
+        self.audience = []
         # 45 compras del primer cliente (ids 1..45); la 7 es de otro cliente
         self.orders = {i: 100 for i in range(1, 46)}
         self.orders[7] = 999
@@ -67,6 +71,19 @@ class FakeOdoo:
             return {str(i): "iVBORw0KGgo=" for i in args[0]}
         if method == "moves_since":
             return [m for m in self.moves if m["id"] > args[0]]
+        if method == "push_pending":
+            return self.pushes
+        if method == "push_start":
+            return True
+        if method == "push_result":
+            self.push_results.append(args)
+            if args[2]:
+                self.pushes = [p for p in self.pushes if p["id"] != args[0]]
+            return True
+        if method == "news":
+            return self.news
+        if method == "news_audience":
+            return self.audience
         if method == "promotions":
             return self.promotions
         if method == "price_lookup":
@@ -145,6 +162,13 @@ def fake_odoo(monkeypatch):
     monkeypatch.setattr("app.api.deps.get_odoo", lambda: fake)
     super_cliente.clear_cache()
     return fake
+
+
+@pytest.fixture(autouse=True)
+def daytime(monkeypatch):
+    """Los avisos automáticos solo salen de día: que las pruebas no dependan de la hora."""
+    monkeypatch.setattr("app.services.sync.can_notify_now", lambda: True)
+    monkeypatch.setattr("app.services.news.can_notify_now", lambda: True)
 
 
 # Correos "enviados" durante un test: (para, asunto, texto)

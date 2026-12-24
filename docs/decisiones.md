@@ -103,3 +103,13 @@ La app y el backend la siguen así:
 | Qué cambia | La app ya no tiene catálogo, categorías ni buscador de productos. Esa pestaña ahora es "Precios" y abre directo el consultor de precios |
 | Backend | Sigue copiando los productos desde Odoo, porque las ofertas los usan y el consultor toma de ahí las fotos. `/catalog/categories` y `/catalog/products` quedan solo para las versiones de prueba ya instaladas; se pueden quitar cuando nadie las use |
 | Productos sin stock | La regla del 22-dic-2026 sigue valiendo para las ofertas |
+
+## Más notificaciones push (24-dic-2026)
+
+| Tema | Decisión |
+|---|---|
+| Personalizadas | Se escriben en Odoo, App Charly Pay > Notificaciones push (módulo 16.0.1.9.0). Detalle en `docs/notificaciones-push.md` |
+| Consentimiento | Las personalizadas, las novedades y "Te falta poco" son marketing: solo a quien aceptó ofertas por notificación |
+| Por local | Según dónde compró en los últimos 12 meses, porque la app no permite elegir un local preferido |
+| Horario | Ofertas, misiones y cupones, de 9:00 a 21:00. No aplica a las personalizadas ni a lo que sigue a una compra |
+| Vigencia de las ofertas | Se calcula con la fecha de Chile, no la UTC del servidor |

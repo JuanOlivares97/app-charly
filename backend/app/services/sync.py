@@ -1,6 +1,7 @@
 """Copias periódicas desde Odoo y alertas push de la v1.
 
 - sync_stores / sync_catalog / sync_offers: copia locales, productos (con fotos) y ofertas.
+- notify_pending_offers: avisa cada oferta una vez, cuando parte y tiene stock.
 - poll_point_moves: lee los movimientos nuevos de Charly Points y avisa "Sumaste $23".
 - remind_expiring_coupons: avisa los cupones que vencen en 3 días.
 """
@@ -18,6 +19,7 @@ from app.models import AppCategory, Customer, Offer, Product, Store, SyncState
 from app.odoo.client import OdooClient
 from app.services.catalog_rules import (
     DEFAULT_CATEGORIES,
+    chile_now,
     clp,
     is_alcohol_path,
     is_tobacco_path,
@@ -194,7 +196,6 @@ def sync_offers(db: Session, odoo: OdooClient, notify: bool = True) -> int:
     promos = odoo.api("promotions")
     existing = {o.id: o for o in db.scalars(select(Offer)).all()}
     seen = set()
-    new_offers: list[Offer] = []
     need_art: dict[int, str] = {}
     for p in promos:
         if p.get("has_tobacco"):
@@ -230,8 +231,6 @@ def sync_offers(db: Session, odoo: OdooClient, notify: bool = True) -> int:
             need_art[p["id"]] = stamp
         db.add(offer)
         seen.add(p["id"])
-        if is_new and in_stock and offer_is_current(p):
-            new_offers.append(offer)
     if need_art:
         db.flush()
         images = odoo.api("promotion_images", list(need_art))
@@ -241,28 +240,91 @@ def sync_offers(db: Session, odoo: OdooClient, notify: bool = True) -> int:
     if gone:
         db.execute(delete(Offer).where(Offer.id.in_(gone)))
     db.commit()
-    first_run = get_state(db, "offers_synced_at") is None
     set_state(db, "offers_synced_at", utcnow().isoformat())
     db.commit()
-    if notify and not first_run and new_offers:
-        notify_new_offers(db, new_offers)
+    if notify:
+        notify_pending_offers(db)
     return len(seen)
+
+
+def can_notify_now() -> bool:
+    """Las ofertas, misiones y cupones se avisan de 9:00 a 21:00; lo que aparece de noche sale a las 9."""
+    s = get_settings()
+    return s.push_from_hour <= chile_now().hour < s.push_to_hour
+
+
+GROUP_OFFERS_FROM = 3  # desde esta cantidad va un solo aviso con todas
+
+
+def notify_pending_offers(db: Session) -> None:
+    """Avisa las ofertas vigentes y con stock que aún no se avisan. Sirve igual para una
+    recién creada, una programada que parte hoy o una a la que le llegó mercadería."""
+    pending = db.scalars(select(Offer).where(Offer.notified_at.is_(None))).all()
+    if get_state(db, "offers_notify_ready") is None:
+        # Primera vez: no avisar lo que ya estaba publicado, solo lo que parte después
+        today = chile_now().date().isoformat()
+        for offer in pending:
+            if not (offer.date_from and offer.date_from > today):
+                offer.notified_at = utcnow()
+        set_state(db, "offers_notify_ready", "1")
+        db.commit()
+        return
+    offers = [o for o in pending if o.active and offer_is_current(o.raw)]
+    if offers and can_notify_now():
+        notify_new_offers(db, offers)
 
 
 def notify_new_offers(db: Session, offers: list[Offer]) -> None:
     push = PushService(db)
     customers = db.scalars(select(Customer).where(Customer.is_active.is_(True), Customer.push_offers_opt_in.is_(True))).all()
+    if len(offers) >= GROUP_OFFERS_FROM:
+        ids = sorted(o.id for o in offers)
+        for adult in (True, False):
+            visible = [o for o in offers if adult or not o.is_alcohol]
+            if not visible:
+                continue
+            names = ", ".join(o.name for o in visible[:3]) + ("…" if len(visible) > 3 else "")
+            if any(o.is_alcohol for o in visible):
+                names += " · Beber con moderación"
+            title = f"{len(visible)} ofertas nuevas" if len(visible) > 1 else "Hay una oferta nueva"
+            push.notify_many([c for c in customers if c.is_adult == adult], kind="new_offer", title=title,
+                             body=names[:500], deep_link="supercharly://ofertas", data={"offer_ids": ids[:50]},
+                             dedupe_key=f"offers:{ids[0]}-{ids[-1]}-{len(ids)}:{chile_now().date()}")
+    else:
+        for offer in offers:
+            targets = [c for c in customers if c.is_adult or not offer.is_alcohol]
+            title = f"Nueva oferta en {offer.store_name}"
+            body = f"{offer.name}: {offer.price_label}" + (f" {offer.detail_label}" if offer.detail_label else "")
+            if offer.is_alcohol:
+                body += " · Beber con moderación"
+            push.notify_many(targets, kind="new_offer", title=title[:120], body=body[:500],
+                             deep_link=f"supercharly://ofertas/{offer.id}", data={"offer_id": offer.id},
+                             dedupe_key=f"offer:{offer.id}")
     for offer in offers:
-        targets = [c for c in customers if c.is_adult or not offer.is_alcohol]
-        title = f"Nueva oferta en {offer.store_name}"
-        body = f"{offer.name}: {offer.price_label}" + (f" {offer.detail_label}" if offer.detail_label else "")
-        if offer.is_alcohol:
-            body += " · Beber con moderación"
-        push.notify_many(targets, kind="new_offer", title=title, body=body[:500],
-                         deep_link=f"supercharly://ofertas/{offer.id}", data={"offer_id": offer.id},
-                         dedupe_key=f"offer:{offer.id}")
         offer.notified_at = utcnow()
     db.commit()
+
+
+def _move_text(m: dict) -> tuple[str, str] | None:
+    """Título y texto del aviso de un movimiento. None: no se avisa (ej. un cupón que canjeó él mismo)."""
+    amount, store = clp(abs(int(m["points"]))), m["store"]
+    match m["type"]:
+        case "earn":
+            return f"Sumaste {amount} de saldo", f"{m['name']} en {store or 'Súper Charly'}. ¡Gracias por identificarte!"
+        case "redeem":
+            return f"Usaste {amount} de saldo", f"En {store or 'caja'}."
+        case "expire":
+            return "Tu saldo venció", f"Se vencieron {amount} por no usarlos en 6 meses."
+        case "welcome":
+            return f"Te regalamos {amount} de saldo", "Es tu bono de bienvenida. Úsalo en tu próxima compra."
+        case "bonus":
+            return f"Te regalamos {amount} de saldo", f"{m['name'] or 'Puntos extra'}. Ya están en tu billetera."
+        case "refund":
+            return f"Descontamos {amount} de tu saldo", f"Por la devolución de una compra en {store or 'Súper Charly'}."
+        case "adjust":
+            verb = "Sumamos" if m["points"] > 0 else "Descontamos"
+            return "Ajustamos tu saldo", f"{verb} {amount}. {m['name'] or ''}".strip()
+    return None
 
 
 def poll_point_moves(db: Session, odoo: OdooClient) -> int:
@@ -280,6 +342,7 @@ def poll_point_moves(db: Session, odoo: OdooClient) -> int:
         select(Customer).where(Customer.odoo_partner_id.in_({m["partner_id"] for m in moves}))
     ).all()}
     push = PushService(db)
+    buyers: dict[int, Customer] = {}
     for m in moves:
         customer = by_partner.get(m["partner_id"])
         if customer and m.get("mission"):
@@ -288,22 +351,22 @@ def poll_point_moves(db: Session, odoo: OdooClient) -> int:
             missions.forget_partner(m["partner_id"])
             _notify_mission(push, customer, m)
             continue
-        if customer and m["type"] in ("earn", "redeem", "expire"):
-            pts = abs(int(m["points"]))
-            if m["type"] == "earn":
-                title, body = f"Sumaste {clp(pts)} de saldo", f"{m['name']} en {m['store'] or 'Súper Charly'}. ¡Gracias por identificarte!"
-            elif m["type"] == "redeem":
-                title, body = f"Usaste {clp(pts)} de saldo", f"En {m['store'] or 'caja'}."
-            else:
-                title, body = "Tu saldo venció", f"Se vencieron {clp(pts)} por no usarlos en 6 meses."
+        text = _move_text(m) if customer and int(m["points"]) else None
+        if text:
+            title, body = text
             push.notify(customer, kind=f"points_{m['type']}", title=title, body=body,
                         deep_link="supercharly://billetera", data={"move_id": m["id"]}, dedupe_key=f"move:{m['id']}")
             if m["type"] == "earn":
                 from app.models import Event
                 db.add(Event(customer_id=customer.id, type="purchase", data={"amount": m["amount"], "store_id": m["company_id"], "points": m["points"]}))
                 db.commit()
+                buyers[customer.id] = customer
     set_state(db, "last_point_move_id", str(moves[-1]["id"]))
     db.commit()
+    from app.services.news import notify_mission_progress
+
+    for customer in buyers.values():
+        notify_mission_progress(db, customer)
     return len(moves)
 
 
@@ -316,8 +379,10 @@ def _notify_mission(push: PushService, customer: Customer, move: dict) -> None:
 
 
 def remind_expiring_coupons(db: Session, odoo: OdooClient, days: int = 3) -> int:
+    if not can_notify_now():
+        return 0
     push = PushService(db)
-    limit = date.today() + timedelta(days=days)
+    limit = chile_now().date() + timedelta(days=days)
     count = 0
     for customer in db.scalars(select(Customer).where(Customer.is_active.is_(True), Customer.odoo_partner_id.is_not(None))).all():
         try:

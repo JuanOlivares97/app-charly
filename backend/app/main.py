@@ -24,7 +24,7 @@ from app.api import (
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.odoo.client import get_odoo
-from app.services import sync
+from app.services import news, sync
 
 log = logging.getLogger("jobs")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -67,6 +67,9 @@ async def lifespan(_: FastAPI):
             asyncio.create_task(_every(s.sync_catalog_every, "catálogo", _with_db(_sync_all))),
             asyncio.create_task(_every(s.poll_moves_every, "movimientos", _with_db(sync.poll_point_moves))),
             asyncio.create_task(_every(s.coupon_reminder_every, "cupones por vencer", _with_db(sync.remind_expiring_coupons))),
+            asyncio.create_task(_every(s.campaigns_every, "push de Odoo", _with_db(news.send_campaigns))),
+            asyncio.create_task(_every(s.news_every, "novedades", _with_db(news.notify_news))),
+            asyncio.create_task(_every(s.campaign_results_every, "resultados de push", _with_db(news.report_results))),
         ]
     yield
     for t in tasks:

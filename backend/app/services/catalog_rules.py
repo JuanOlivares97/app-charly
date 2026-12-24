@@ -1,7 +1,8 @@
 """Reglas del catálogo de la app: categorías iniciales, alcohol y textos de las ofertas."""
 
 import unicodedata
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 # Catálogo inicial (docs: Alcance del MVP). Se siembra una vez en app_categories y se edita ahí.
 DEFAULT_CATEGORIES = [
@@ -97,8 +98,13 @@ def offer_labels(p: dict) -> tuple[str, str | None]:
     return price, detail
 
 
+def chile_now() -> datetime:
+    """Hora de Chile. El servidor corre en UTC: ahí el día cambia 3 o 4 horas antes."""
+    return datetime.now(ZoneInfo("America/Santiago"))
+
+
 def offer_is_current(p: dict, today: date | None = None) -> bool:
-    today = today or date.today()
+    today = today or chile_now().date()
     if p.get("date_type") == "range":
         if p.get("date_from") and date.fromisoformat(p["date_from"]) > today:
             return False

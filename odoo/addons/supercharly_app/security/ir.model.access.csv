@@ -16,3 +16,4 @@ access_mission_report_manager,sc.app.mission.report manager,model_sc_app_mission
 access_mission_report_line_manager,sc.app.mission.report.line manager,model_sc_app_mission_report_line,group_app_manager,1,1,1,1
 access_weekday_manager,sc.app.weekday manager,model_sc_app_weekday,group_app_manager,1,0,0,0
 access_feedback_manager,sc.app.feedback manager,model_sc_app_feedback,group_app_manager,1,1,0,1
+access_push_manager,sc.app.push manager,model_sc_app_push,group_app_manager,1,1,1,1

@@ -8,6 +8,7 @@ from . import sc_app_feedback
 from . import sc_promotion
 from . import sc_app_mission
 from . import sc_app_mission_report
+from . import sc_app_push
 from . import loyalty_card
 from . import pos_order
 from . import pos_session

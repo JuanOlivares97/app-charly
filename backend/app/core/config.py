@@ -36,13 +36,20 @@ class Settings(BaseSettings):
     expo_access_token: str = ""
     push_dry_run: bool = False  # True: no envía, solo registra (pruebas)
 
+    # Horario (Chile) de los avisos automáticos de ofertas, misiones y cupones
+    push_from_hour: int = 9
+    push_to_hour: int = 21
+
     admin_api_key: str = ""  # para /admin (sincronizar, probar push). Vacío = deshabilitado
     media_dir: Path = BASE_DIR / "media"
 
     # Tareas periódicas (segundos). 0 = apagada.
     sync_catalog_every: int = 1800
     poll_moves_every: int = 60
-    coupon_reminder_every: int = 6 * 3600
+    coupon_reminder_every: int = 3 * 3600
+    campaigns_every: int = 60  # push escritas en Odoo
+    news_every: int = 600  # misiones y cupones nuevos
+    campaign_results_every: int = 1800  # cuántos abrieron cada push
     run_background_jobs: bool = True
     missions_cache_seconds: int = 300  # cada cuánto se piden las misiones a Odoo
     banners_cache_seconds: int = 300  # cada cuánto se piden los banners a Odoo

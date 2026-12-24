@@ -3,17 +3,16 @@
 Se arman aquí y no en el teléfono para poder corregir una frase sin publicar otra versión.
 """
 
-from datetime import date, datetime
-from zoneinfo import ZoneInfo
+from datetime import date
 
-from app.services.catalog_rules import MONTHS, clp
+from app.services.catalog_rules import MONTHS, chile_now, clp
 
 # 0 = lunes, como lo entrega Odoo
 DAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"]
 
 
 def today() -> date:
-    return datetime.now(ZoneInfo("America/Santiago")).date()
+    return chile_now().date()
 
 
 def _num(value: float) -> str:

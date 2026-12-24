@@ -24,9 +24,11 @@ Lo que la app de fidelización necesita dentro de Odoo:
   de barras, con la lógica del consultor de la sala (supercharly_price_checker).
 - Stock de la sala (sin galpón) para que la app no muestre productos ni ofertas agotados.
 - Libro de felicitaciones, reclamos, sugerencias y errores de la app que envían los clientes.
+- Notificaciones push que escribe el encargado: a todos, a clientes elegidos, por local o
+  por comportamiento, con fecha de envío y resultados.
 - API (modelo sc.app.api) para el backend FastAPI, con el usuario técnico.
 """,
-    "version": "16.0.1.8.0",
+    "version": "16.0.1.9.0",
     "license": "LGPL-3",
     "author": "Super Charly",
     "category": "Sales/Point of Sale",
@@ -40,6 +42,7 @@ Lo que la app de fidelización necesita dentro de Odoo:
         "views/sc_app_views.xml",
         "views/sc_app_feedback_views.xml",
         "views/sc_app_mission_views.xml",
+        "views/sc_app_push_views.xml",
         "views/sc_promotion_views.xml",
         "views/res_partner_views.xml",
         

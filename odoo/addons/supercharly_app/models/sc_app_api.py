@@ -351,6 +351,76 @@ class ScAppApi(models.AbstractModel):
             "value": e.value,
         } for e in entries[:20]]
 
+    # ------------------------------------------------------------------ push y novedades
+    @api.model
+    def push_pending(self):
+        """Push por enviar ahora, con sus clientes. Incluye las que quedaron a medias."""
+        self._check()
+        pushes = self.env["sc.app.push"].sudo().search([
+            "|", ("state", "=", "sending"),
+            "&", ("state", "=", "queued"),
+            "|", ("scheduled_at", "=", False), ("scheduled_at", "<=", fields.Datetime.now()),
+        ], order="id")
+        return [{
+            "id": p.id,
+            "title": p.title,
+            "body": p.body.strip(),
+            "deep_link": p._sc_deep_link(),
+            "adults_only": p.adults_only,
+            "partner_ids": sorted(p._sc_recipients()),
+        } for p in pushes]
+
+    @api.model
+    def push_start(self, push_id):
+        """El backend empieza a enviarla: ya no se puede cancelar. False si la cancelaron antes."""
+        self._check()
+        self.env.cr.execute("SELECT id FROM sc_app_push WHERE id = %s FOR UPDATE", (int(push_id),))
+        push = self.env["sc.app.push"].sudo().browse(int(push_id)).exists()
+        push.invalidate_recordset(["state"])
+        if push.state not in ("queued", "sending"):
+            return False
+        push.state = "sending"
+        return True
+
+    @api.model
+    def push_result(self, push_id, result, finished=False):
+        self._check()
+        push = self.env["sc.app.push"].sudo().browse(int(push_id)).exists()
+        names = {"sent": "sent_count", "opened": "opened_count", "no_consent": "no_consent_count",
+                 "no_device": "no_device_count", "failed": "failed_count"}
+        vals = {names[k]: int(v) for k, v in result.items() if k in names}
+        if finished:
+            vals.update(state="sent", sent_at=fields.Datetime.now())
+        push.write(vals)
+        return True
+
+    @api.model
+    def news(self):
+        """Misiones y cupones publicados, para avisar una vez los que aparecen."""
+        self._check()
+        Mission = self.env["sc.app.mission"]
+        adults = {m.id: m.adults_only for m in Mission._sc_live(Mission._sc_today())}
+        coupons = self.env["sc.app.coupon.template"].sudo().search([("published", "=", True)])
+        return {
+            "missions": [dict(m, adults_only=adults.get(m["id"], False)) for m in self.missions()],
+            "coupons": [self._template_payload(t) for t in coupons],
+        }
+
+    @api.model
+    def news_audience(self, kind, record_id):
+        """Clientes que pueden ver esa misión o cupón."""
+        self._check()
+        if kind == "mission":
+            mission = self.env["sc.app.mission"].sudo().browse(int(record_id)).exists()
+            if not mission or mission.state != "published":
+                return []
+            return sorted(i for i in mission._sc_population() if not mission._sc_in_control(i))
+        domain = [("x_app_registered", "=", True)]
+        partners = self.env["res.partner"].sudo().search(domain)
+        if self.env["sc.app.coupon.template"].sudo().browse(int(record_id)).adults_only:
+            partners = partners.filtered("x_app_is_adult")
+        return partners.ids
+
     # ------------------------------------------------------------------ compras
     # Odoo comparte el servidor: todo con search_read/read_group (solo los campos
     # pedidos, sin cargar registros completos), paginado por id y con ventana de meses.

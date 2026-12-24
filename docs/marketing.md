@@ -12,5 +12,7 @@ Las campañas llegan después de la v1. Para no reescribir, la v1 deja estas bas
 | Envío de push detrás de un servicio | Un solo `PushService` en el backend; las alertas de v1 (oferta nueva, cupón por vencer) pasan por él | Agregar campañas programadas sin cambiar la app |
 | Enlaces profundos | Esquema `supercharly://` y rutas tipo `supercharly://ofertas/123` | Que una campaña abra la oferta exacta |
 
+Las push personalizadas ya existen (24-dic-2026): ver `docs/notificaciones-push.md`.
+
 Reglas que aplican siempre: avisos de alcohol solo a mayores de 18 y con la advertencia de la
 Ley 21.363; nunca tabaco.
