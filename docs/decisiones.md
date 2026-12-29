@@ -113,3 +113,12 @@ La app y el backend la siguen así:
 | Por local | Según dónde compró en los últimos 12 meses, porque la app no permite elegir un local preferido |
 | Horario | Ofertas, misiones y cupones, de 9:00 a 21:00. No aplica a las personalizadas ni a lo que sigue a una compra |
 | Vigencia de las ofertas | Se calcula con la fecha de Chile, no la UTC del servidor |
+
+## Beneficios solo para familiares directos (29-dic-2026)
+
+| Tema | Decisión |
+|---|---|
+| Regla | El QR, los puntos, los cupones y el Super Cliente son personales; se pueden usar solo para compras propias o de familiares directos por consanguinidad (padres, hijos, abuelos, nietos y hermanos) |
+| Dónde queda | Sección 10 de supercharly.cl/terminos-y-condiciones (borrador en `docs/terminos-y-condiciones.md`) y una tarjeta en Cuenta > Términos y privacidad |
+| Si no se cumple | Se anula el beneficio de esa compra, se descuentan los puntos mal ganados, suspensión de hasta 90 días y cierre si se repite, con aviso previo por correo |
+| Pendiente | Revisión de un abogado antes de publicar |
