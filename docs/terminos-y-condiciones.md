@@ -38,7 +38,7 @@ repite, podemos:
 - d) cerrar tu cuenta si vuelve a pasar después de una suspensión.
 
 Antes de suspender o cerrar tu cuenta te avisamos por correo, y puedes darnos tu versión dentro de 5 días hábiles
-escribiendo a contacto o por WhatsApp. Una suspensión no anula los Charly Points que ganaste de forma correcta.
+al correo o al WhatsApp de la sección 1. Una suspensión no anula los Charly Points que ganaste de forma correcta.
 
 **10.6 Desde cuándo rige.** Esta sección rige desde su publicación. A quienes ya tienen cuenta les avisamos por correo y
 en la app. Si no estás de acuerdo, puedes eliminar tu cuenta en Cuenta > Mis datos.
